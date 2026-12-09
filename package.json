@@ -1,0 +1,17 @@
+{
+  "name": "teo-website-gitx",
+  "private": true,
+  "description": "TheBlock. Capital — TEO investor landing page (V1 full journey, V2 four-scroll)",
+  "scripts": {
+    "build": "esbuild src/scenes.js --bundle --format=esm --minify --target=es2020 --outfile=shared/js/scenes.js",
+    "globe-dots": "node tools/make-globe-dots.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.1",
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
