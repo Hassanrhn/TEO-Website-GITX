@@ -173,7 +173,7 @@ code{{font:400 13px var(--mono);background:var(--g1);padding:2px 6px;border-radi
   <table>{opens}</table>
 </div></section>
 
-<footer><div class="w">Source and full history: GitHub <code>Hassanrhn/TEO-Website-GITX</code>, tag <code>v1-final</code>. Developer handoff: <code>docs/handoff/README.md</code>. Project journey: <code>docs/journey/README.md</code>. Interactive preview: <code>preview/teo-v1-preview.html</code>.</div></footer>
+<footer><div class="w">Source and full history: GitHub <code>Hassanrhn/TEO-Website-GITX</code>, branch <code>claude/teo-v1-v2-build</code>. Developer handoff: <code>docs/handoff/README.md</code>. Project journey: <code>docs/journey/README.md</code>. Interactive preview: <code>preview/teo-v1-preview.html</code>.</div></footer>
 </body>
 </html>
 '''

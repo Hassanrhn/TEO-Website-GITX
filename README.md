@@ -2,7 +2,7 @@
 
 This is the investor landing page for **TheBlock.FZCO / TheBlock. Capital**. It takes investors invited through GTX from their invitation to one action: entering their referral code to unlock Tokenised Equity Offerings (TEOs). All copy speaks about investing. The "Local → Global" travel idea from the Instagram carousel survives only as quiet motion.
 
-**Status: V1 is final and approved** (git tag `v1-final`).
+**Status: V1 is final and approved** (commit `43edcf8` on branch `claude/teo-v1-v2-build`).
 
 ## Documentation
 

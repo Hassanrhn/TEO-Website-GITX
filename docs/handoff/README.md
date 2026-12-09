@@ -4,7 +4,7 @@ This handoff is for the front-end developer taking the approved V1 page into pro
 
 | | |
 |---|---|
-| **Approved version** | V1, tagged `v1-final` (branch `claude/teo-v1-v2-build`) |
+| **Approved version** | V1, commit `43edcf8` on branch `claude/teo-v1-v2-build` |
 | **Source** | [`v1/`](../../v1/), [`shared/`](../../shared/), [`src/`](../../src/) |
 | **Single-file preview** | [`preview/teo-v1-preview.html`](../../preview/teo-v1-preview.html) |
 | **Screens** | [`screens/desktop/`](screens/desktop/), [`screens/mobile/`](screens/mobile/) (1440×900 and iPhone 13) |

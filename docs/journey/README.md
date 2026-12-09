@@ -4,7 +4,7 @@ This is the story of how the TEO investor landing page for **TheBlock. Capital**
 
 - **Final version:** [`v1/`](../../v1/). It is also available as one file you can open without a server: [`preview/teo-v1-preview.html`](../../preview/teo-v1-preview.html).
 - **Approved in:** review round 7, with the note "Please keep this version; everything in it is correct."
-- **Git tag:** `v1-final`.
+- **Approved code:** commit `43edcf8` on branch `claude/teo-v1-v2-build`. These documents were added in the commit after it.
 - **Detailed step log:** [`docs/process/README.md`](../process/README.md).
 - **Developer handoff:** [`docs/handoff/README.md`](../handoff/README.md).
 - **Product manager brief (HTML):** [`docs/pm/teo-v1-product-brief.html`](../pm/teo-v1-product-brief.html).
