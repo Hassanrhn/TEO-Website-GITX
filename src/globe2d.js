@@ -41,11 +41,12 @@ export function mountGlobe(root, { hub, cities, label }) {
   const cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), tip = root.querySelector('.wm-tip');
   if (label) root.appendChild(label);
   const font = getComputedStyle(document.body).fontFamily;
+  const base = document.createElement('canvas'), bctx = base.getContext('2d'); let baseKey = '';
 
   const routes = cities.map(([name, short, ll], i) => {
     const ip = geoInterpolate(hub, ll), d = geoDistance(hub, ll);
     const pts = []; for (let k = 0; k <= 48; k++) pts.push(ip(k / 48));
-    return { short, ll, pts, lift: .03 + d * .075, near: d < .2, t: i / cities.length, v: 0 };
+    return { short, ll, pts, ip, dur: 1.6 + d * .5, lift: .03 + d * .075, near: d < .2, t: i / cities.length, v: 0 };
   });
 
   /* view state: centre longitude follows the scroll; drag adds a spin that eases back */
@@ -67,37 +68,48 @@ export function mountGlobe(root, { hub, cities, label }) {
 
   function draw(now) {
     raf = 0;
+    if (!cv.width || !cv.height) { last = 0; return; }   // hidden (desktop shows the flat map)
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now; S.t += dt;
     S.lon += (S.target - S.lon) * (1 - Math.exp(-dt * 5));
     if (!S.drag) { S.spin += S.vel * dt; S.vel *= Math.pow(.04, dt); }
     S.glow += ((S.pick >= 0 ? 1 : 0) - S.glow) * (1 - Math.exp(-dt * 8));
 
     const [vl, vp] = view(), l0 = vl * RAD, c0 = Math.cos(vp * RAD), s0 = Math.sin(vp * RAD);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
+    // the globe body and land dots only change when the view turns: draw them to a cached layer
+    const key = `${vl.toFixed(3)}|${S.pick}|${S.glow.toFixed(2)}|${cv.width}`;
+    if (key !== baseKey) {
+      baseKey = key;
+      if (base.width !== cv.width || base.height !== cv.height) { base.width = cv.width; base.height = cv.height; }
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, base.width, base.height);
 
-    // sphere body: soft light ball with an orange rim glow
-    const halo = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.22);
-    halo.addColorStop(0, 'rgba(255,111,0,.16)'); halo.addColorStop(1, 'rgba(255,111,0,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 6.2832); ctx.fill();
-    const body = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
-    body.addColorStop(0, '#FFFFFF'); body.addColorStop(.7, '#F6F6F8'); body.addColorStop(1, '#E9E9EE');
-    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,111,0,.28)'; ctx.lineWidth = 1; ctx.stroke();
+      // sphere body: soft light ball with an orange rim glow
+      const halo = bctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.22);
+      halo.addColorStop(0, 'rgba(255,111,0,.06)'); halo.addColorStop(1, 'rgba(255,111,0,0)');
+      bctx.fillStyle = halo; bctx.beginPath(); bctx.arc(cx, cy, R * 1.22, 0, 6.2832); bctx.fill();
+      const body = bctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
+      body.addColorStop(0, '#FFFFFF'); body.addColorStop(.7, '#F6F6F8'); body.addColorStop(1, '#E9E9EE');
+      bctx.fillStyle = body; bctx.beginPath(); bctx.arc(cx, cy, R, 0, 6.2832); bctx.fill();
+      bctx.strokeStyle = 'rgba(0,0,0,.06)'; bctx.lineWidth = 1; bctx.stroke();
 
-    // land dots: two depth bands so the limb fades away
-    const r = Math.max(1, R / 120);
-    const front = new Path2D(), limb = new Path2D(), hot = new Path2D();
-    for (const d of dots) {
-      const [x, y, z] = proj(d.l, d.cp, d.sp, l0, c0, s0);
-      if (z <= 0) continue;
-      const X = cx + x * R, Y = cy - y * R, rr = r * (.55 + .45 * z);
-      const p = d.c === S.pick ? hot : z > .35 ? front : limb;
-      p.moveTo(X + rr, Y); p.arc(X, Y, rr, 0, 6.2832);
+      // land dots: two depth bands so the limb fades away
+      const r = Math.max(1, R / 120);
+      const front = new Path2D(), limb = new Path2D(), hot = new Path2D();
+      for (const d of dots) {
+        const [x, y, z] = proj(d.l, d.cp, d.sp, l0, c0, s0);
+        if (z <= 0) continue;
+        const X = cx + x * R, Y = cy - y * R, rr = r * (.55 + .45 * z);
+        const p = d.c === S.pick ? hot : z > .35 ? front : limb;
+        p.moveTo(X + rr, Y); p.arc(X, Y, rr, 0, 6.2832);
+      }
+      bctx.fillStyle = 'rgba(150,150,160,.42)'; bctx.fill(limb);
+      bctx.fillStyle = '#B9B9C2'; bctx.fill(front);
+      if (S.pick >= 0) { bctx.fillStyle = `rgba(255,111,0,${(.3 + .7 * S.glow).toFixed(3)})`; bctx.fill(hot); }
     }
-    ctx.fillStyle = 'rgba(150,150,160,.42)'; ctx.fill(limb);
-    ctx.fillStyle = '#B9B9C2'; ctx.fill(front);
-    if (S.pick >= 0) { ctx.fillStyle = `rgba(255,111,0,${(.3 + .7 * S.glow).toFixed(3)})`; ctx.fill(hot); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // routes: lifted great circles, drawn in with progress; a light runs along each finished route
     const P = ([lon, lat], h = 1) => {
@@ -110,7 +122,7 @@ export function mountGlobe(root, { hub, cities, label }) {
       const n = Math.max(1, Math.round(rt.v * (rt.pts.length - 1)));
       const seg = [];
       for (let k = 0; k <= n; k++) seg.push(P(rt.pts[k], 1 + rt.lift * Math.sin(Math.PI * k / (rt.pts.length - 1))));
-      for (const [w, a] of [[5, .12], [1.8, .95]]) {
+      for (const [w, a] of [[1.3, .62]]) {
         ctx.strokeStyle = `rgba(255,111,0,${a})`; ctx.lineWidth = w; ctx.beginPath();
         let pen = false;
         for (const q of seg) { if (!q.on) { pen = false; continue; } if (pen) ctx.lineTo(q.X, q.Y); else { ctx.moveTo(q.X, q.Y); pen = true; } }
@@ -120,10 +132,10 @@ export function mountGlobe(root, { hub, cities, label }) {
         const end = P(rt.ll);
         if (end.z > 0) {
           const pulse = (S.t * .55 + rt.t) % 1;
-          ctx.strokeStyle = `rgba(255,111,0,${(.8 * (1 - pulse)).toFixed(3)})`; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(end.X, end.Y, 4 + pulse * 9, 0, 6.2832); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(end.X, end.Y, 3.4, 0, 6.2832); ctx.fill();
-          ctx.strokeStyle = '#FF6F00'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.strokeStyle = `rgba(255,111,0,${(.3 * (1 - pulse)).toFixed(3)})`; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(end.X, end.Y, 4 + pulse * 7, 0, 6.2832); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(end.X, end.Y, 3, 0, 6.2832); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,111,0,.75)'; ctx.lineWidth = 1.2; ctx.stroke();
           // city code chip (not for cities right beside the hub)
           if (!rt.near) {
           ctx.font = `500 11px ${font}`;
@@ -136,12 +148,17 @@ export function mountGlobe(root, { hub, cities, label }) {
           }
         }
         if (!reduced) {
-          const k = ((S.t * .32 + rt.t * 1.7) % 1) * (rt.pts.length - 1), i = Math.floor(k);
-          const q = P(rt.pts[i], 1 + rt.lift * Math.sin(Math.PI * k / (rt.pts.length - 1)));
-          if (q.on) {
-            const g = ctx.createRadialGradient(q.X, q.Y, 0, q.X, q.Y, 7);
-            g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,150,60,.8)'); g.addColorStop(1, 'rgba(255,111,0,0)');
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.X, q.Y, 7, 0, 6.2832); ctx.fill();
+          // a light glides along the route at an even pace (continuous position, eased at both ends), then rests
+          const cyc = (S.t + rt.t * 2.3) % (rt.dur + .9), u = Math.min(1, cyc / rt.dur);
+          const e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          if (u < 1) {
+            const q = P(rt.ip(e), 1 + rt.lift * Math.sin(Math.PI * e));
+            if (q.on) {
+              ctx.globalAlpha = Math.sin(Math.PI * u);
+              ctx.fillStyle = 'rgba(255,111,0,.18)'; ctx.beginPath(); ctx.arc(q.X, q.Y, 5, 0, 6.2832); ctx.fill();
+              ctx.fillStyle = '#FF8A2B'; ctx.beginPath(); ctx.arc(q.X, q.Y, 2.2, 0, 6.2832); ctx.fill();
+              ctx.globalAlpha = 1;
+            }
           }
         }
       }
@@ -151,10 +168,10 @@ export function mountGlobe(root, { hub, cities, label }) {
     const h = P(hub);
     if (h.z > 0) {
       const s = 1 + Math.sin(S.t * 3) * .12;
-      const g = ctx.createRadialGradient(h.X, h.Y, 0, h.X, h.Y, 28 * s);
-      g.addColorStop(0, 'rgba(255,140,40,.55)'); g.addColorStop(1, 'rgba(255,111,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.X, h.Y, 28 * s, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = '#FF6F00'; ctx.beginPath(); ctx.arc(h.X, h.Y, 5.5, 0, 6.2832); ctx.fill();
+      const g = ctx.createRadialGradient(h.X, h.Y, 0, h.X, h.Y, 20 * s);
+      g.addColorStop(0, 'rgba(255,140,40,.22)'); g.addColorStop(1, 'rgba(255,111,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.X, h.Y, 20 * s, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#FF6F00'; ctx.beginPath(); ctx.arc(h.X, h.Y, 4.5, 0, 6.2832); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     }
     if (label) { label.style.left = h.X + 'px'; label.style.top = h.Y + 'px'; label.style.opacity = h.z > .15 ? 1 : 0; }
