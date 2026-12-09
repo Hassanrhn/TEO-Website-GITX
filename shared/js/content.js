@@ -71,7 +71,7 @@ export const SERVICES = [
   ['Investor updates & reporting', 'M2 6h20v12H2zm0 3h20v2H2z']
 ];
 export const PARTNERS = SERVICES;
-const logo = ([n, d]) => `<span class="plogo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>${n}</span>`;
+const logo = ([n]) => `<span class="plogo">${n}</span>`;
 export function buildPartners(rows) {
   rows.forEach((mq, k) => {
     const list = k % 2 ? SERVICES.slice(5).concat(SERVICES.slice(0, 5)) : SERVICES;

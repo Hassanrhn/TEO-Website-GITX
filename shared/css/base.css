@@ -15,7 +15,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
-html{scrollbar-gutter:stable;scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+html{scrollbar-gutter:stable;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
 body{background:#000;font-family:var(--sans);font-size:16px;color:var(--ink);overflow-x:clip}
 h1,h2,h3,h4,p,figure{margin:0}
 a{color:inherit}
@@ -45,7 +45,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2.5px solid v
 
 /* ---------- logo (TheBlock. Capital) ---------- */
 .logo{display:inline-flex;align-items:center;gap:0;text-decoration:none;color:#fff;font:500 18px/1 var(--sans);letter-spacing:-.02em;white-space:nowrap}
-.logo i{margin-right:9px;width:14px;height:14px;background:var(--orange);flex:none;border-radius:2px}
+.logo i{position:relative;margin-right:9px;width:16px;height:16px;background:var(--orange);flex:none}
+/* TheBlock mark: orange square with a white square inset bottom-right */
+.logo i::after,.pn-logo i::after,.tk-sq i::after{content:"";position:absolute;left:51%;top:51%;width:37.5%;height:37.5%;background:#fff}
 .logo b{color:var(--orange);font-weight:500}
 .logo em{margin-left:.28em;font-style:normal;font-weight:300;opacity:.72}
 .light .logo,.grey .logo{color:var(--ink)}
@@ -122,7 +124,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pn.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .pn-bar{display:flex;align-items:center;gap:3px;height:48px;padding:4px;border-radius:999px;background:rgba(22,22,22,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.07)}
 .pn-logo{width:40px;height:40px;display:grid;place-items:center;border-radius:999px}
-.pn-logo i{width:14px;height:14px;background:var(--orange);border-radius:2px}
+.pn-logo i{position:relative;width:16px;height:16px;background:var(--orange)}
 .pn-item{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#242424;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.1);color:#f4f4f5;text-decoration:none;font:500 14px/1 var(--sans);overflow:hidden;isolation:isolate;--roll:calc(20px + .7em)}
 .pn-face{display:inline-flex;transition:transform .36s var(--ease)}
 .pn-alt{position:absolute;inset:0;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);transform:translateY(var(--roll));transition:transform .36s var(--ease)}
@@ -194,10 +196,12 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pass[data-state=checking] button[type=submit]{opacity:.6;pointer-events:none}
 
 /* ---------- the gate pop-up (desktop dialog / phone bottom sheet) ---------- */
-.gx{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:safe center;padding:76px 24px 24px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;pointer-events:none}
+.gx{position:fixed;inset:0;z-index:90;visibility:hidden;pointer-events:none}
 .gx.open{visibility:visible;pointer-events:auto}
-.gx-bg{position:fixed;inset:0;background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .45s ease}
-.gx.open .gx-bg{opacity:1}
+/* the dim + blur layer never animates opacity (Safari drops backdrop-filter while opacity transitions) */
+.gx-bg{position:absolute;inset:0;background:rgba(10,10,12,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease;transform:translateZ(0)}
+.gx.open .gx-bg{background:rgba(10,10,12,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gx-sc{position:absolute;inset:0;display:flex;justify-content:center;align-items:safe center;padding:76px 24px 24px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .gx-d{position:relative;flex:none;width:min(520px,100%);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .4s ease,transform .55s var(--ease);outline:none}
 .gx.open .gx-d{opacity:1;transform:none}
 .gx-x{position:absolute;right:0;top:-56px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);transition:background-color .3s ease,transform .3s var(--ease)}
@@ -208,7 +212,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html.lock,html.lock body{overflow:hidden}
 @media (max-width:809.98px){
-  .gx{align-items:flex-end;padding:0;overflow:hidden}
+  .gx-sc{align-items:flex-end;padding:0;overflow:hidden}
   .gx-d{width:100%;max-height:92svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:24px 24px 0 0;padding:0 0 env(safe-area-inset-bottom,0px);transform:translateY(100%);opacity:1;transition:transform .55s var(--ease);box-shadow:0 -20px 60px -20px rgba(0,0,0,.4)}
   .gx.open .gx-d{transform:translateY(var(--drag,0px))}
   .gx.dragging .gx-d{transition:none}
@@ -253,7 +257,6 @@ html.lock,html.lock body{overflow:hidden}
 
 /* ---------- partner logos (placeholders until real files arrive) ---------- */
 .plogo{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;font:500 17px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap;color:#2a2a2e;transition:color var(--hvd) var(--hv),opacity var(--hvd) var(--hv),filter var(--hvd) var(--hv),background-color var(--hvd) var(--hv)}
-.plogo svg{width:22px;height:22px;flex:none;color:var(--orange)}
 @media (hover:hover){.plogo:hover{color:var(--orange-600)}}
 .mq{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .mq-t{display:flex;width:max-content;animation:mq var(--dur,38s) linear infinite}
@@ -359,7 +362,8 @@ html.loading .hero *{animation-play-state:paused!important}
 .hs-copy h1 .g{color:var(--mist)}
 .hs-copy p{font:400 17px/1.5 var(--sans);color:#55555b;max-width:46ch}
 .hs-copy .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-.hs-fade{position:absolute;left:0;right:0;bottom:0;height:26vh;z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 40%,rgba(255,255,255,.75) 75%,#fff 100%)}
+.hero-sky::after{content:"";position:absolute;inset:0;z-index:5;background:#fff;opacity:calc(var(--p)*var(--p)*.9);pointer-events:none}
+.hs-fade{position:absolute;left:0;right:0;bottom:0;height:calc(26vh + var(--p)*30vh);z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 40%,rgba(255,255,255,.75) 75%,#fff 100%)}
 .hs-scroll{position:absolute;z-index:6;left:var(--gut);bottom:28px;display:flex;align-items:center;gap:10px;font:400 10.5px/1 var(--mono);letter-spacing:.18em;color:rgba(20,20,20,.55)}
 .hs-scroll i{width:1px;height:34px;background:currentColor;transform-origin:top;animation:drip 2s var(--ease) infinite}
 @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}

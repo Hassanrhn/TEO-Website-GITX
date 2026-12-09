@@ -3,7 +3,7 @@
   "private": true,
   "description": "TheBlock. Capital \u2014 TEO investor landing page (V1 full journey, V2 four-scroll)",
   "scripts": {
-    "build": "esbuild src/scenes.js --bundle --format=esm --minify --target=es2020 --outfile=shared/js/scenes.js",
+    "build": "esbuild src/scenes.js --bundle --format=esm --minify --target=es2020 --outfile=shared/js/scenes.js && esbuild src/worldmap.js --bundle --format=esm --minify --target=es2020 --outfile=shared/js/worldmap.js",
     "globe-dots": "node tools/make-globe-dots.mjs",
     "serve": "python3 -m http.server 8080",
     "preview": "node tools/build-preview.mjs"

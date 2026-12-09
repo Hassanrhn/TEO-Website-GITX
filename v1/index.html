@@ -6,7 +6,7 @@
 <title>Invest in tokenised equity · TheBlock. Capital</title>
 <meta name="description" content="Invited via GTX. Invest in the tokenised equity of vetted private companies launching on TheBlock. Street. Enter your referral code to unlock your allocation.">
 <meta name="theme-color" content="#E9E9EC">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='12' width='40' height='40' rx='4' fill='%23FF6F00'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF6F00'/%3E%3Crect x='51' y='51' width='37.5' height='37.5' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -56,18 +56,12 @@
       <h2 class="pitch a" data-words>Private companies used to stay <em>private.</em></h2>
       <h2 class="pitch b" data-words>Now they open to investors <em>worldwide.</em></h2>
     </div>
-    <div class="orbit" aria-hidden="true">
-      <svg class="orb-rings" viewBox="-500 -500 1000 1000">
-        <circle r="190" /><circle r="320" /><circle r="450" />
-        <g class="orb-lines"></g>
-      </svg>
-      <div class="orb-chips"></div>
-      <div class="orb-core">
-        <span class="oc-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="oc-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-        <span class="oc-k mono">Private company</span>
-        <b class="oc-s"><span class="s1">Closed</span><span class="s2">Open to investors</span></b>
-      </div>
+    <div class="wmap" role="img" aria-label="World map: routes from Dubai to investor cities. Click or tap a country to see its name."></div>
+    <div class="orb-core" aria-hidden="true">
+      <span class="oc-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="oc-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <span class="oc-t"><span class="oc-k mono">Private company · Dubai</span><b class="oc-s"><span class="s1">Closed</span><span class="s2">Open to investors</span></b></span>
     </div>
+    <p class="wm-hint mono" aria-hidden="true">Tap any country</p>
     <div class="id-stats mono" aria-hidden="true">
       <span><b data-orbn>0</b> investor cities</span><span><b>1</b> cap table</span><span><b>100%</b> onchain</span>
     </div>
@@ -138,9 +132,13 @@
   <div class="mq"><div class="mq-t rev" style="--dur:52s"></div></div>
 </section>
 
-<!-- 06 · Key facts (ghost type, jet crosses left to right) -->
+<!-- 06 · Key facts (ghost type fills as a growth line draws through it) -->
 <section class="facts light" id="facts">
-  <div class="fa-ghost" aria-hidden="true"><span class="ghost">Equity</span><img class="fa-jet" src="../shared/img/jet-full.webp" alt="" loading="lazy"></div>
+  <div class="fa-ghost" aria-hidden="true">
+    <span class="ghost">Equity</span><span class="ghost fa-fill">Equity</span>
+    <svg class="fa-chart" viewBox="0 0 1000 300" preserveAspectRatio="none"><defs><linearGradient id="faG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6F00" stop-opacity=".22"/><stop offset="1" stop-color="#FF6F00" stop-opacity="0"/></linearGradient></defs><path class="fa-area" d="M0 262 C90 258 150 236 230 240 S370 196 450 204 S600 140 690 148 S850 74 1000 52 L1000 300 L0 300Z"/><path class="fa-line" pathLength="1" d="M0 262 C90 258 150 236 230 240 S370 196 450 204 S600 140 690 148 S850 74 1000 52"/></svg>
+    <span class="fa-dot"><span class="fa-tag mono">Your stake</span></span>
+  </div>
   <div class="wrap">
     <div class="fa-head"><span class="lab">Why invest with TheBlock.</span><h2 class="h2 rv">Built for investors <span>who read the fine print.</span></h2></div>
     <div class="tiles">

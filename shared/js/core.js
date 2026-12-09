@@ -290,13 +290,13 @@ const gate = {
 function modal() {
   const m = document.createElement('div');
   m.className = 'gx'; m.id = 'board';
-  m.innerHTML = `<div class="gx-bg" data-close></div>
+  m.innerHTML = `<div class="gx-bg"></div><div class="gx-sc" data-close>
     <div class="gx-d" role="dialog" aria-modal="true" aria-labelledby="gx-t" tabindex="-1">
       <div class="gx-grab" aria-hidden="true"><i></i></div>
       <h2 class="sr-only" id="gx-t">Enter your access code</h2>
       <button class="gx-x" data-close aria-label="Close">${CLOSE}</button>
       <div data-pass></div>
-    </div>`;
+    </div></div>`;
   document.body.appendChild(m);
   gate.mount($('[data-pass]', m));
   const d = $('.gx-d', m);
@@ -313,7 +313,7 @@ function modal() {
     if (location.hash === '#board') history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   };
-  m.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  m.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c && (c !== $('.gx-sc', m) || e.target === c)) close(); });
   addEventListener('keydown', e => {
     if (!m.classList.contains('open')) return;
     if (e.key === 'Escape') close();
@@ -406,7 +406,53 @@ function passProgress(el) {
 }
 
 /* ---------------- boot ---------------- */
+/* ---------------- smooth scroll: wheel input eases toward its target; touch keeps native momentum ---------------- */
+const smooth = { y: 0, t: 0, on: false, run: false };
+function smoothScroll() {
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  let last = 0, jump = null;
+  const frame = now => {
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+    if (jump) {                                        // anchor jumps use a timed curve
+      const k = Math.min(1, (now - jump.t0) / jump.d);
+      smooth.y = jump.from + (jump.to - jump.from) * ease(k);
+      if (k >= 1) { smooth.t = smooth.y; jump = null; }
+    } else smooth.y += (smooth.t - smooth.y) * (1 - Math.exp(-dt * 9));
+    window.scrollTo(0, smooth.y);
+    if (jump || Math.abs(smooth.t - smooth.y) > .4) requestAnimationFrame(frame);
+    else { window.scrollTo(0, smooth.t); smooth.run = false; last = 0; }
+  };
+  const kick = () => { if (!smooth.run) { smooth.run = true; requestAnimationFrame(frame); } };
+  const go = y => { smooth.y = scrollY; jump = { from: scrollY, to: Math.max(0, Math.min(max(), y)), t0: performance.now(), d: Math.min(1600, 500 + Math.abs(y - scrollY) * .25) }; kick(); };
+  window.TEO.scrollTo = go;
+  // anchor links glide instead of jumping
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || a.matches('[data-board]')) return;
+    const id = a.getAttribute('href'); if (id.length < 2) return;
+    const el = document.querySelector(id); if (!el) return;
+    e.preventDefault();
+    const y = el.getBoundingClientRect().top + scrollY;
+    if (REDUCED) window.scrollTo(0, y); else go(y);
+    history.replaceState(null, '', id === '#top' ? location.pathname + location.search : id);
+  });
+  if (!FINE || REDUCED) return;
+  smooth.on = true; smooth.y = smooth.t = scrollY;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || document.documentElement.classList.contains('lock') || e.target.closest('.gx,.dw,[data-native-scroll]')) return;
+    e.preventDefault();
+    jump = null;
+    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    if (!smooth.run) smooth.y = smooth.t = scrollY;
+    smooth.t = Math.max(0, Math.min(max(), smooth.t + d));
+    kick();
+  }, { passive: false });
+  // keyboard, scrollbar or find-in-page moved the page: follow it
+  addEventListener('scroll', () => { if (!smooth.run) smooth.y = smooth.t = scrollY; }, { passive: true });
+}
+
 function boot(opts = {}) {
+  smoothScroll();
   $$('[data-pass]').forEach(el => gate.mount(el));
   const M = modal();
   drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks(); cursor();
