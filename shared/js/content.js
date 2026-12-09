@@ -1,50 +1,80 @@
 /* Shared content for both scenarios. Replace placeholders here once real data is approved. */
 
-/* Departures board. Dates are relative to today so the board never looks stale.
-   Company names stay masked until the investor boards (open question: real or masked?). */
+/* Upcoming offerings. Times are relative to page load (hours) so the board never looks stale.
+   h: opens in h hours (negative = already open) · closeH: closes this many hours after opening.
+   Company names stay masked until the investor enters a code. PLACEHOLDER rows until real data is approved. */
 export const ROWS = [
-  { d: 9, f: 'TBC 101', sector: 'Fintech', gate: 'A1', st: 'BOARDING', cls: 'or live', w: '8em' },
-  { d: 16, f: 'TBC 102', sector: 'Healthtech', gate: 'A3', st: 'FINAL CALL', cls: 'or', w: '10em' },
-  { d: 24, f: 'TBC 103', sector: 'Logistics', gate: 'B2', st: 'SCHEDULED', cls: '', w: '7em' },
-  { d: 33, f: 'TBC 104', sector: 'AI infra', gate: 'B4', st: 'SCHEDULED', cls: '', w: '9em' },
-  { d: 41, f: 'TBC 105', sector: 'Proptech', gate: 'C1', st: 'SCHEDULED', cls: '', w: '6.5em' },
-  { d: 52, f: 'TBC 106', sector: 'Consumer', gate: 'C3', st: 'SCHEDULED', cls: '', w: '8.5em' }
+  { h: -72, closeH: 100, f: 'TEO 101', sector: 'Fintech', round: 'Series A', w: '8em' },
+  { h: -20, closeH: 420, f: 'TEO 102', sector: 'Healthtech', round: 'Seed', w: '10em' },
+  { h: 5.2, closeH: 336, f: 'TEO 103', sector: 'Logistics', round: 'Series A', w: '7em' },
+  { h: 70, closeH: 336, f: 'TEO 104', sector: 'AI infra', round: 'Series B', w: '9em' },
+  { h: 190, closeH: 336, f: 'TEO 105', sector: 'Proptech', round: 'Seed', w: '6.5em' },
+  { h: 400, closeH: 336, f: 'TEO 106', sector: 'Consumer', round: 'Series A', w: '8.5em' }
 ];
 
 const fmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' });
-export function buildBoard(board, rows = ROWS) {
-  rows.forEach((r, i) => {
-    const dt = new Date(Date.now() + r.d * 864e5);
-    const row = document.createElement('div');
-    row.className = 'brow'; row.setAttribute('role', 'row');
-    row.innerHTML = `<span role="cell" data-flap data-flap-delay="${i * 120}">${fmt.format(dt).toUpperCase()}</span>
-      <span role="cell" data-flap data-flap-delay="${i * 120 + 60}">${r.f}</span>
-      <span role="cell"><span class="mask" style="--w:${r.w}" role="img" aria-label="Company name hidden until you board"></span></span>
-      <span role="cell">${r.sector}</span>
-      <span role="cell" data-flap data-flap-delay="${i * 120 + 120}">${r.gate}</span>
-      <span role="cell"><span class="pill st ${r.cls}">${r.st}</span></span>`;
-    board.appendChild(row);
-  });
+const pad = n => String(n).padStart(2, '0');
+export function countdown(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return (d ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
 }
 
-/* Commercial partners. PLACEHOLDERS: generic role marks until real logo files and permission arrive.
-   To use real logos, replace each entry with { name, src } and render <img> in logo(). */
-export const PARTNERS = [
-  ['Custody partner', '#2B59C3', 'M4 6h16v12H4z'],
-  ['Legal counsel', '#222222', 'M12 3 3 8h18zM5 10h2v8H5zm6 0h2v8h-2zm6 0h2v8h-2zM3 20h18v1H3z'],
-  ['KYC provider', '#0F9D58', 'M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-8 19a8 8 0 0 1 16 0z'],
-  ['Audit firm', '#7A4FE0', 'M4 4h16v4H4zm0 6h10v4H4zm0 6h16v4H4z'],
-  ['Banking partner', '#C25400', 'M3 9 12 3l9 6v2H3zm2 3h2v7H5zm4 0h2v7H9zm4 0h2v7h-2zm4 0h2v7h-2z'],
-  ['Onchain registry', '#FF6F00', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
-  ['Licensed broker', '#1C7C8C', 'M3 17l6-6 4 4 8-8v4h1V5h-6v1h4l-7 7-4-4-7 7z'],
-  ['Tech partner', '#E0457B', 'M8 7 3 12l5 5 1-1-4-4 4-4zm8 0-1 1 4 4-4 4 1 1 5-5z'],
-  ['Payments partner', '#0A84FF', 'M2 6h20v12H2zm0 3h20v2H2z'],
-  ['Compliance', '#29A36A', 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z']
+/* Builds the rows and keeps them live: the next offering to open shows the same countdown as the
+   header clock ([data-countdown]); when it reaches zero the row opens and the clock moves to the next one. */
+export function buildBoard(board, rows = ROWS, { clock } = {}) {
+  const t0 = Date.now();
+  const items = rows.map((r, i) => {
+    const open = t0 + r.h * 36e5, close = open + r.closeH * 36e5;
+    const row = document.createElement('div');
+    row.className = 'brow'; row.setAttribute('role', 'row');
+    row.innerHTML = `<span role="cell" data-flap data-flap-delay="${i * 120}">${fmt.format(new Date(open)).toUpperCase()}</span>
+      <span role="cell" data-flap data-flap-delay="${i * 120 + 60}">${r.f}</span>
+      <span role="cell"><span class="mask" style="--w:${r.w}" role="img" aria-label="Company name hidden until you enter your code"></span></span>
+      <span role="cell">${r.sector}</span>
+      <span role="cell">${r.round}</span>
+      <span role="cell"><span class="pill st"></span></span>`;
+    board.appendChild(row);
+    return { row, pill: row.querySelector('.pill'), open, close };
+  });
+  const cd = clock && clock.querySelector('[data-countdown]'), lbl = clock && clock.querySelector('[data-next-label]');
+  const tick = () => {
+    const now = Date.now();
+    const next = items.filter(it => it.open > now).sort((a, b) => a.open - b.open)[0];
+    items.forEach(it => {
+      let st, cls;
+      if (it === next) { st = 'OPENS ' + countdown(it.open - now); cls = 'or next'; }
+      else if (now < it.open) { st = 'UPCOMING'; cls = ''; }
+      else if (now >= it.close) { st = 'CLOSED'; cls = 'off'; }
+      else if (it.close - now < 48 * 36e5) { st = 'CLOSING SOON'; cls = 'or'; }
+      else { st = 'OPEN'; cls = 'or live'; }
+      it.row.classList.toggle('is-next', it === next);
+      if (it.pill.textContent !== st) it.pill.textContent = st;
+      it.pill.className = 'pill st ' + cls;
+    });
+    if (cd) { cd.textContent = next ? countdown(next.open - now) : 'Open now'; if (lbl) lbl.textContent = next ? 'Next offering opens in' : 'All offerings open'; }
+  };
+  tick(); setInterval(tick, 1000);
+  return { tick };
+}
+
+/* What we offer. PLACEHOLDER list: confirm the services and wording before launch. */
+export const SERVICES = [
+  ['Tokenised equity offerings', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
+  ['Investor onboarding & KYC', 'M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-8 19a8 8 0 0 1 16 0z'],
+  ['Deal rooms & due diligence', 'M4 4h16v4H4zm0 6h10v4H4zm0 6h16v4H4z'],
+  ['Licensed custody', 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z'],
+  ['Onchain cap table', 'M3 9 12 3l9 6v2H3zm2 3h2v7H5zm4 0h2v7H9zm4 0h2v7h-2zm4 0h2v7h-2z'],
+  ['Founder pitch events', 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm-6 8h1.5a4.5 4.5 0 0 0 9 0H18a6 6 0 0 1-5.2 6v3h-1.6v-3A6 6 0 0 1 6 11z'],
+  ['Portfolio dashboard', 'M3 17l6-6 4 4 8-8v4h1V5h-6v1h4l-7 7-4-4-7 7z'],
+  ['Share transfers', 'M7 7h11l-3-3 1-1 5 5-5 5-1-1 3-3H7zm10 10H6l3 3-1 1-5-5 5-5 1 1-3 3h11z'],
+  ['Company tokenisation', 'M8 7 3 12l5 5 1-1-4-4 4-4zm8 0-1 1 4 4-4 4 1 1 5-5z'],
+  ['Investor updates & reporting', 'M2 6h20v12H2zm0 3h20v2H2z']
 ];
-const logo = ([n, c, d]) => `<span class="plogo" style="--c:${c}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>${n}</span>`;
+export const PARTNERS = SERVICES;
+const logo = ([n]) => `<span class="plogo">${n}</span>`;
 export function buildPartners(rows) {
   rows.forEach((mq, k) => {
-    const list = k % 2 ? PARTNERS.slice(5).concat(PARTNERS.slice(0, 5)) : PARTNERS;
+    const list = k % 2 ? SERVICES.slice(5).concat(SERVICES.slice(0, 5)) : SERVICES;
     const set = list.map(logo).join('');
     mq.querySelector('.mq-t').innerHTML = `<div class="mq-g">${set}</div><div class="mq-g" aria-hidden="true">${set}</div>`;
   });

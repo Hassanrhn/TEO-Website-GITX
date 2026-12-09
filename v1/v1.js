@@ -1,55 +1,62 @@
-/* V1 · full journey: scroll-linked scenes (hero, idea, ticket, itinerary, facts, safety) */
+/* V1 · full journey: scroll-linked scenes (hero, idea orbit, investor pass, facts, protection) */
 import { buildBoard, buildPartners, words } from '../shared/js/content.js';
+import { mountMap } from '../shared/js/worldmap.js';
 
 const { $, $$, clamp01, REDUCED, PHONE, pinProgress, passProgress } = window.TEO;
 
-buildBoard($('.board'));
-buildPartners($$('.partners .mq'));
+buildBoard($('.board'), undefined, { clock: $('.dep-clock') });
+buildPartners($$('#services .mq'));
 
 const pitchA = words($('.pitch.a')), pitchB = words($('.pitch.b')), sfWords = words($('.sf-para'));
 
+/* ---------- the idea: a dotted world map; routes from Dubai reach investor cities ---------- */
+const CITIES = [
+  ['London', 'LON', [-0.13, 51.5]], ['Riyadh', 'RUH', [46.7, 24.7]], ['Mumbai', 'BOM', [72.88, 19.07], 1],
+  ['Singapore', 'SIN', [103.8, 1.35]], ['New York', 'NYC', [-74, 40.7], 1], ['Vienna', 'VIE', [16.37, 48.2]],
+  ['Hong Kong', 'HKG', [114.17, 22.3]], ['Toronto', 'YYZ', [-79.38, 43.65]], ['São Paulo', 'GRU', [-46.63, -23.55]],
+  ['Tokyo', 'TYO', [139.7, 35.68]], ['Johannesburg', 'JNB', [28.05, -26.2], 1], ['Sydney', 'SYD', [151.2, -33.87]]
+];
+const map = mountMap($('.wmap'), { hub: { ll: [55.27, 25.2], el: $('.orb-core') }, cities: CITIES });
+const orbN = $('[data-orbn]');
+
 /* place an element along an SVG path inside a scaled <svg> */
 function along(svg, path, el, p) {
-  const len = path.getTotalLength(), a = path.getPointAtLength(p * len), b = path.getPointAtLength(Math.min(len, p * len + 1));
+  const len = path.getTotalLength(), a = path.getPointAtLength(p * len);
   const vb = svg.viewBox.baseVal, sx = svg.clientWidth / vb.width, sy = svg.clientHeight / vb.height;
   const sr = svg.getBoundingClientRect(), pr = el.offsetParent.getBoundingClientRect();
-  const ang = Math.atan2((b.y - a.y) * sy, (b.x - a.x) * sx) * 180 / Math.PI;
-  el.style.transform = `translate(${sr.left - pr.left + a.x * sx}px,${sr.top - pr.top + a.y * sy}px) rotate(${ang}deg)`;
+  el.style.transform = `translate(${sr.left - pr.left + a.x * sx}px,${sr.top - pr.top + a.y * sy}px)`;
 }
 
-/* dial dots: four stops along the half circle */
-const dial = $('.dial'), dots = $$('.dial .dot'), stopN = $('[data-stopn]');
-dots.forEach((d, i) => {
-  const th = i * Math.PI / 3, x = 400 - 340 * Math.cos(th), y = 400 - 340 * Math.sin(th);
-  d.style.setProperty('--x', (x / 800 * 100) + '%'); d.style.setProperty('--y', (y / 420 * 100) + '%');
-});
-
-/* typed fields on the ticket */
+/* typed fields on the investor pass */
 const typed = $$('.tk-pass [data-type]').map(el => ({ el, txt: el.dataset.type }));
 typed.forEach(t => (t.el.textContent = ''));
 
-window.TEO.boot({ heroSel: '#top', links: [['#ticket', 'Ticket'], ['#route', 'Itinerary'], ['#departures', 'Departures'], ['#partners', 'Partners'], ['#faq', 'FAQ']] });
+window.TEO.boot({ heroSel: '#top', links: [['#idea', 'The idea'], ['#stake', 'Your stake'], ['#offerings', 'Offerings'], ['#services', 'Services'], ['#protection', 'Protection']] });
 window.TEO.skyHero($('#top'));
 window.TEO.aclocks();
 
 /* ---------- scroll scenes ---------- */
-const idea = $('#idea'), ticket = $('#ticket'), route = $('#route'), safety = $('#safety'), dep = $('#departures'), facts = $('#facts'), gate = $('#gate');
-const ideaSvg = $('.route svg', idea), ideaPath = $('.route .drawn', idea), rplane = $('.rplane', idea);
+const idea = $('#idea'), ticket = $('#stake'), safety = $('#protection'), dep = $('#offerings'), facts = $('#facts'), gate = $('#access');
+const wmapEl = $('.wmap'), faGhost = $('.fa-ghost'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
 const tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
-const dialSvg = $('svg', dial), dialPath = $('.dial-on', dial), dplane = $('.dplane'), stops = $$('.stop'), steps = $$('.rt-steps span');
 
 function render() {
-  // 02 idea: line A greys in, swaps to line B, route draws LOCAL → GLOBAL, engines drift through
+  // hand-off from the hero: the idea headline rises out of blur as the hero veils over
+  const en = REDUCED ? 1 : clamp01(1.15 - idea.getBoundingClientRect().top / innerHeight);
+  idea.style.setProperty('--en', en.toFixed(3));
+
+  // 02 idea: line A greys in, the company unlocks, line B greys in while routes reach investor cities
   const pi = REDUCED ? 1 : pinProgress(idea);
-  const a = clamp01(pi / .42), b = clamp01((pi - .5) / .4);
+  const a = clamp01(pi / .3), b = clamp01((pi - .4) / .3);
   pitchA.forEach((w, i) => w.classList.toggle('on', a > i / pitchA.length));
   pitchB.forEach((w, i) => w.classList.toggle('on', b > i / pitchB.length));
-  idea.classList.toggle('swap', pi > .46);
-  const rp = clamp01((pi - .05) / .9);
-  idea.style.setProperty('--p', rp.toFixed(4));
-  along(ideaSvg, ideaPath, rplane, rp);
+  idea.classList.toggle('swap', pi > .36);
+  idea.classList.toggle('open', pi > .36);
+  const join = REDUCED ? 1 : clamp01((pi - .38) / .5);
+  idea.style.setProperty('--op', join.toFixed(3));
+  orbN.textContent = map.setProgress(join);
 
-  // 03 ticket: pass straightens, fields type in, stub tears off, the tail climbs
+  // 03 your stake: pass straightens, fields type in, stub tears off
   const pt = REDUCED ? 1 : pinProgress(ticket);
   ticket.style.setProperty('--tp', pt.toFixed(4));
   if (!PHONE()) {
@@ -65,25 +72,15 @@ function render() {
     tkPass.style.setProperty('--tear', clamp01((pt - .8) / .16).toFixed(3));
   } else if (!typed[0].el.textContent) typed.forEach(t => (t.el.textContent = t.txt));
 
-  // 04 itinerary: the plane flies the dial; stops cross-fade
-  const pr = REDUCED ? 1 : pinProgress(route);
-  const dp = clamp01((pr - .04) / .82);
-  dial.style.setProperty('--p', dp.toFixed(4));
-  along(dialSvg, dialPath, dplane, dp);
-  const idx = Math.min(3, Math.floor(dp * 3 + .5));
-  stops.forEach((s, i) => s.classList.toggle('on', i === idx));
-  steps.forEach((s, i) => s.classList.toggle('on', i <= idx));
-  dots.forEach((d, i) => d.classList.toggle('on', i <= idx));
-  stopN.textContent = '0' + (idx + 1);
-
-  // parallax on the photographic sections
+  // parallax on the photographic sections; in "Equity" a growth line draws left to right and fills the word
   dep.style.setProperty('--dp', passProgress(dep).toFixed(4));
-  facts.style.setProperty('--fp', passProgress(facts).toFixed(4));
+  const fk = REDUCED ? 1 : clamp01((passProgress(facts) - .12) / .5);
+  faGhost.style.setProperty('--fk', fk.toFixed(4));
+  along(faSvg, faLine, faDot, Math.max(.001, fk));
   gate.style.setProperty('--gp', passProgress(gate).toFixed(4));
 
-  // 08 safety: ghost word drifts, shield floats, paragraph greys in word by word
+  // 07 protection: paragraph greys in word by word (ghost word and shield stay put)
   const sp = passProgress(safety);
-  safety.style.setProperty('--p', sp.toFixed(4));
   const g = clamp01((sp - .2) / .35);
   sfWords.forEach((w, i) => w.classList.toggle('on', REDUCED || g > i / sfWords.length));
 }

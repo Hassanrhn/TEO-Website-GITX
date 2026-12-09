@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Caveat;src:url(node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:700;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+@font-face{font-family:Kalam;src:url(node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2)}
+@font-face{font-family:Kalam;font-weight:700;src:url(node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2)}
+html,body{margin:0;background:#f6f3ec}
+body{width:1600px}
+svg{display:block}
+svg text{font-family:Kalam;fill:#3a3a3a}
+</style>
+<script src="node_modules/roughjs/bundled/rough.js"></script>
+</head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1600" height="100"></svg>
+<script>
+const SHEET = new URLSearchParams(location.search).get('sheet') || 'A';
+const svg = document.getElementById('s');
+const rc = rough.svg(svg);
+const G = '#3d3d3d', L = '#9a9a9a', O = '#FF6F00', DARK = '#bdbdbd';
+let ox = 0, oy = 0; // frame origin
+const add = n => (svg.appendChild(n), n);
+const P = (o={}) => Object.assign({stroke:G, strokeWidth:1.3, roughness:1.4, bowing:1.2}, o);
+function rect(x,y,w,h,o){ return add(rc.rectangle(ox+x,oy+y,w,h,P(o))); }
+function line(x1,y1,x2,y2,o){ return add(rc.line(ox+x1,oy+y1,ox+x2,oy+y2,P(o))); }
+function circ(x,y,d,o){ return add(rc.circle(ox+x,oy+y,d,P(o))); }
+function ell(x,y,w,h,o){ return add(rc.ellipse(ox+x,oy+y,w,h,P(o))); }
+function path(d,o){ const g=add(rc.path(d,P(o))); g.setAttribute('transform',`translate(${ox},${oy})`); return g; }
+function arc(x,y,w,h,a,b,o){ return add(rc.arc(ox+x,oy+y,w,h,a,b,false,P(o))); }
+function txt(x,y,s,o={}){
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',ox+x); t.setAttribute('y',oy+y);
+  t.setAttribute('font-size',o.size||14);
+  if(o.font) t.style.fontFamily=o.font;
+  if(o.weight) t.setAttribute('font-weight',o.weight);
+  if(o.fill) t.style.fill=o.fill;
+  if(o.anchor) t.setAttribute('text-anchor',o.anchor);
+  if(o.ls) t.setAttribute('letter-spacing',o.ls);
+  if(o.op) t.setAttribute('opacity',o.op);
+  if(o.blur){ t.setAttribute('filter','url(#blur)'); }
+  t.textContent=s; return add(t);
+}
+function pill(x,y,w,h,label,o={}){
+  rect(x,y,w,h,{fill:o.fill, fillStyle:o.fillStyle||'solid', stroke:o.stroke||G, roughness:1.1, fillWeight:1});
+  txt(x+w/2,y+h/2+5,label,{size:o.size||13,anchor:'middle',fill:o.tfill||G,weight:o.weight});
+}
+function scribble(x,y,w,n=1,gap=10,o={}){ for(let i=0;i<n;i++){ line(x,y+i*gap,x+w*(i==n-1&&n>1?0.65:1),y+i*gap,{stroke:o.stroke||L,strokeWidth:1,roughness:2}); } }
+function dashed(x1,y1,x2,y2,o={}){ const n=Math.floor(Math.hypot(x2-x1,y2-y1)/9); for(let i=0;i<n;i+=1){ if(i%2) continue; const a=i/n,b=(i+1)/n; line(x1+(x2-x1)*a,y1+(y2-y1)*a,x1+(x2-x1)*b,y1+(y2-y1)*b,{stroke:o.stroke||L,roughness:.4,strokeWidth:1.2}); } }
+function plane(x,y,s=1,rot=0,col=O){ const pts=[[13,0],[10,-1.6],[2,-1.8],[-4,-11],[-7,-11],[-3,-1.8],[-9,-1.6],[-12,-6],[-14,-6],[-12,0]]; const all=pts.concat(pts.slice(1,-1).reverse().map(([a,b])=>[a,-b])); const d='M'+all.map(([a,b])=>`${x+a*s},${y+b*s}`).join(' L')+' Z'; const g=path(d,{stroke:col,fill:col,fillStyle:'solid',strokeWidth:1,roughness:.3}); if(rot) g.setAttribute('transform',`translate(${ox},${oy}) rotate(${rot},${x},${y})`); return g; }
+function barcode(x,y,w,h){ let cx=x; let i=0; while(cx<x+w){ const bw=(i*7%3)+1; line(cx,y,cx,y+h,{strokeWidth:bw*0.9,roughness:.3}); cx+=bw+2+(i%2); i++; } }
+function stars(w,h,n=40){ for(let i=0;i<n;i++){ const a=(i*97)%w, b=((i*53)%(h-40))+30; circ(a,b,2,{stroke:L,roughness:.2,strokeWidth:.8}); } }
+function darkBg(x,y,w,h){ rect(x,y,w,h,{fill:DARK,fillStyle:'hachure',hachureGap:11,hachureAngle:-41,fillWeight:.6,stroke:G}); }
+function glow(cx,cy,r){ for(let k=0;k<3;k++) arc(cx,cy,r+k*38,r+k*38,Math.PI*1.04,Math.PI*1.46,{stroke:O,strokeWidth:2-k*.5,roughness:.5}); }
+function arrow(x1,y1,x2,y2,o={}){ path(`M${x1},${y1} Q${(x1+x2)/2+(o.bend||20)},${(y1+y2)/2-(o.bend||20)} ${x2},${y2}`,{stroke:o.stroke||G,strokeWidth:1.1,roughness:.8}); const a=Math.atan2(y2-y1,x2-x1); line(x2,y2,x2-9*Math.cos(a-0.5),y2-9*Math.sin(a-0.5),{stroke:o.stroke||G,roughness:.3}); line(x2,y2,x2-9*Math.cos(a+0.5),y2-9*Math.sin(a+0.5),{stroke:o.stroke||G,roughness:.3}); }
+function logo(x,y,s=1){ rect(x,y,14*s,14*s,{fill:O,fillStyle:'solid',stroke:O,roughness:.5}); rect(x+7*s,y+7*s,5*s,5*s,{fill:'#fff',fillStyle:'solid',stroke:'#fff',roughness:.2}); txt(x+20*s,y+12*s,'TheBlock. Capital',{size:13*s}); }
+function bottomNav(cx,y,active){ const items=['Route','Itinerary','Departures','FAQ']; let x=cx-190; rect(x-6,y-4,290,30,{roughness:1,stroke:L}); items.forEach((t,i)=>{ pill(x,y,64,22,t,{size:11,stroke:i===active?O:L}); x+=70; }); pill(x+12,y-2,88,26,'Board now ✈',{fill:O,stroke:O,tfill:'#fff',size:12,weight:700}); }
+function topProgress(w,p){ txt(w/2-150,32,'DXB',{size:11,font:'Kalam',weight:700}); dashed(w/2-118,28,w/2+118,28,{stroke:L}); line(w/2-118,28,w/2-118+236*p,28,{stroke:O,strokeWidth:2,roughness:.4}); plane(w/2-118+236*p,28,.55); txt(w/2+124,32,'GLOBAL',{size:11,weight:700}); }
+function boardingPass(x,y,w,h,o={}){
+  rect(x,y,w,h,{fill:'#fff',fillStyle:'solid',stroke:G,roughness:1});
+  rect(x,y,w,8,{fill:O,fillStyle:'solid',stroke:O,roughness:.5});
+  if(!o.noHead){ txt(x+16,y+30,'BOARDING PASS',{size:11,fill:O,weight:700,ls:2});
+  if(!o.small) txt(x+w-16,y+30,'FLIGHT TBC 001',{size:11,anchor:'end',ls:2}); }
+  const py=y+h-(o.stub||70); dashed(x+12,py,x+w-12,py);
+  arc(x,py,22,22,-Math.PI/2,Math.PI/2,{stroke:G,roughness:.6}); arc(x+w,py,22,22,Math.PI/2,Math.PI*1.5,{stroke:G,roughness:.6});
+  barcode(x+w-120,py+14,100,(o.stub||70)-26);
+  return py;
+}
+// frame scaffolding
+const FW=720, FH=430;
+function frame(col,row,num,title,notes,opts={}){
+  const colX=[40,820][col]; const rowY=150+row*(FH+190);
+  ox=colX; oy=rowY;
+  txt(0,-16,num,{size:30,font:'Caveat',weight:700,fill:O});
+  txt(num.length*16+14,-16,title,{size:30,font:'Caveat',weight:700,fill:'#262626'});
+  rect(0,0,FW,FH,{strokeWidth:1.8,roughness:1});
+  (notes||[]).forEach((n,i)=>txt(4,FH+30+i*24,'→ '+n,{size:15.5,fill:'#444'}));
+  ox=colX; oy=rowY;
+}
+function header(title,sub){
+  ox=0;oy=0;
+  txt(40,62,title,{size:44,font:'Caveat',weight:700,fill:'#222'});
+  txt(40,98,sub,{size:17,fill:'#555'});
+  line(40,112,1560,112,{stroke:L,roughness:2});
+}
+const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+defs.innerHTML='<filter id="blur"><feGaussianBlur stdDeviation="2.2"/></filter>'; svg.appendChild(defs);
+
+// ============== SHEET A ==============
+function sheetA(){
+  header('Flight TBC 001 — investor landing · storyboard 1/3','Pencil sketch · desktop 1440 · scroll top → bottom · orange = brand moment / CTA · hatched = dark section');
+  // 00 preloader
+  frame(0,0,'00','Gate opening (preloader)',['10 columns lift like TOC curtain (800 ms, staggered)','split-flap tiles flip:  DXB → GLOBAL,  then reveal hero']);
+  darkBg(0,0,FW,FH);
+  for(let i=0;i<10;i++){ rect(i*72+4,i%2?-0:0,64,i<4?120:FH-6,{fill:'#e9e6df',fillStyle:'solid',stroke:L,roughness:.8}); if(i<4) arrow(i*72+36,150,i*72+36,125,{bend:0}); }
+  ['D','X','B','→','G','L','O','B','A','L'].forEach((c,i)=>{ const x=170+i*40; rect(x,190,34,46,{fill:'#fff',fillStyle:'solid'}); line(x,213,x+34,213,{stroke:L,roughness:.3}); txt(x+17,224,c,{size:24,anchor:'middle',weight:700,fill:i>=4?O:G}); });
+  txt(360,280,'( split-flap )',{size:14,anchor:'middle',fill:'#666'});
+
+  // 01 hero
+  frame(1,0,'01','Invitation — hero',['dark starfield + orange horizon glow (TOC hero)','badge tells them WHY they are here: invited via GTX','[Board now] opens the form sheet from second one']);
+  darkBg(0,0,FW,FH); stars(FW,FH,45); glow(FW,FH,190);
+  logo(20,18); topProgress(FW,0.04); txt(FW-20,30,'Menu',{size:12,anchor:'end'});
+  pill(235,90,250,26,'● Invited via GTX · Flight TBC 001',{size:12,fill:'#fff'});
+  txt(FW/2,175,'Your seat is reserved.',{size:46,anchor:'middle',weight:400,fill:'#1d1d1d'});
+  scribble(200,205,320,2,12);
+  pill(232,250,120,36,'Board now ✈',{fill:O,stroke:O,tfill:'#fff',weight:700,size:14});
+  pill(366,250,130,36,'See the route ↓',{size:14,fill:'#fff'});
+  rect(20,FH-46,FW-40,30,{stroke:L,roughness:.8,fill:'#fff',fillStyle:'solid'});
+  txt(36,FH-26,'DEPARTING  Dubai   ·   DESTINATION  Global   ·   STATUS  Boarding   ·   DXB 14:05',{size:12,ls:1});
+  arrow(560,120,490,100,{bend:-10}); txt(565,125,'mono labels',{size:13,font:'Caveat',fill:O});
+
+  // 02 pitch
+  frame(0,1,'02','The idea — pinned pitch lines',['lines rise out of blur, scroll-linked (reverses on scroll up)','A: "Private companies, / used to stay private."','B: "Now they board / for the world."  + local ✈ global line']);
+  darkBg(0,0,FW,FH); stars(FW,FH,30); glow(FW,FH,140);
+  txt(FW/2,150,'Now they board',{size:52,anchor:'middle',fill:'#1d1d1d'});
+  txt(FW/2,212,'for the world.',{size:52,anchor:'middle',fill:'#1d1d1d',blur:1,op:.7});
+  txt(120,305,'Local',{size:30,weight:700}); dashed(215,296,330,296,{stroke:O}); plane(360,296,1.1); dashed(390,296,505,296,{stroke:O}); txt(520,305,'Global',{size:30,weight:700,fill:O});
+  arrow(640,230,560,205,{bend:15}); txt(600,250,'blur → sharp',{size:15,font:'Caveat',fill:O});
+  bottomNav(FW/2,FH-40,-1);
+
+  // 03 ticket
+  frame(1,1,'03','The ticket — signature morph',['a boarding pass builds itself as you scroll (TOC dashboard→phone morph)','fields type in one by one; it is THEIR pass, not a company’s','end: pass shrinks into the nav’s [Board now] → always one tap away']);
+  darkBg(0,0,FW,FH); stars(FW,FH,20);
+  const py=boardingPass(200,40,320,340,{stub:84});
+  txt(216,66,'Now boarding',{size:14,fill:'#666'}); txt(216,112,'Your stake.',{size:34,weight:700,fill:'#1d1d1d'});
+  txt(216,160,'FROM',{size:10,ls:2}); txt(500,160,'TO',{size:10,ls:2,anchor:'end'});
+  txt(216,188,'GTX',{size:22,weight:700}); dashed(266,182,318,182,{stroke:O}); plane(334,182,.8); dashed(350,182,372,182,{stroke:O}); txt(504,188,'TheBlock. Street',{size:16,weight:700,fill:O,anchor:'end'});
+  [['PASSENGER','You'],['CLASS','Early access'],['SEAT','Reserved']].forEach((f,i)=>{ txt(216+i*92,230,f[0],{size:10,ls:1.5}); txt(216+i*92,252,f[1],{size:15,weight:700,fill:i==2?O:G}); });
+  txt(216,py+30,'STATUS',{size:10,ls:2}); txt(216,py+56,'Invited',{size:18,weight:700,fill:O});
+  arrow(560,210,470,240,{bend:-10}); txt(565,205,'types in',{size:15,font:'Caveat',fill:O}); txt(565,225,'per scroll',{size:15,font:'Caveat',fill:O});
+  arrow(130,330,195,355,{bend:-12}); txt(40,320,'perforation',{size:15,font:'Caveat',fill:O}); txt(40,340,'tears at the end',{size:15,font:'Caveat',fill:O});
+
+  // 04 itinerary
+  frame(0,2,'04','Itinerary — 4 stops (pinned)',['light sheet slides over dark, 28px rounded top','plane travels the arc; stop label cross-fades (TOC "How it works" dial)','01 Check-in · 02 Security · 03 Gate · 04 Take-off  (= Instagram posts 2–5)']);
+  rect(0,0,FW,FH,{fill:'#fbfaf7',fillStyle:'solid',stroke:G});
+  txt(24,36,'Your itinerary',{size:12,fill:'#777'}); txt(24,70,'Four stops from invite',{size:26}); txt(24,100,'to ownership.',{size:26});
+  scribble(470,40,220,3,12);
+  arc(FW/2,330,420,420,Math.PI,Math.PI*2,{stroke:L,roughness:1});
+  [[0.08,'01'],[0.36,'02'],[0.64,'03'],[0.92,'04']].forEach(([t,n],i)=>{ const a=Math.PI+Math.PI*t; const x=FW/2+210*Math.cos(a), y=330+210*Math.sin(a); circ(x,y,i<=1?14:10,{fill:i<=1?O:'#fff',fillStyle:'solid',stroke:i<=1?O:G}); txt(x,y-14,n,{size:12,anchor:'middle'}); });
+  plane(FW/2-60,128,1.3,20);
+  dashed(0,330,FW,330); rect(230,330,260,96,{stroke:L});
+  txt(FW/2,356,'Stop 02 · Security',{size:13,anchor:'middle',fill:'#777'});
+  txt(FW/2,390,'Every company, cleared.',{size:22,anchor:'middle'});
+  pill(FW/2-40,400,80,20,'Cleared',{size:11,stroke:O,tfill:O});
+  txt(620,380,'step pills',{size:15,font:'Caveat',fill:O}); txt(620,398,'from posts',{size:15,font:'Caveat',fill:O});
+
+  // 05 departures
+  frame(1,2,'05','Departures board — the opportunities',['split-flap rows flip in = upcoming TEOs as "flights"','names masked ▓▓▓ until they board → reason to fill the form','row hover: orange status; [Unlock the full board] = CTA']);
+  darkBg(0,0,FW,FH);
+  txt(24,44,'Departures',{size:34,weight:700,fill:'#1d1d1d'}); txt(FW-24,44,'DXB · 14:05',{size:13,anchor:'end',ls:1});
+  const cols=['DATE','COMPANY','SECTOR','GATE','STATUS']; const cx=[24,120,330,470,560];
+  cols.forEach((c,i)=>txt(cx[i],84,c,{size:11,ls:2}));
+  const rows=[['12 JAN','Fintech','A1','Boarding'],['26 JAN','AI · SaaS','A2','Final call'],['09 FEB','Real estate','B1','Scheduled'],['TBC','Energy','B2','Scheduled']];
+  rows.forEach((r,i)=>{ const y=100+i*58; rect(14,y,FW-28,48,{fill:'#fff',fillStyle:'solid',stroke:L,roughness:.8});
+    txt(24,y+30,r[0],{size:15,weight:700}); rect(120,y+12,170,24,{fill:'#777',fillStyle:'cross-hatch',hachureGap:4,stroke:L,roughness:.6});
+    txt(330,y+30,r[1],{size:15}); txt(470,y+30,r[2],{size:15,weight:700}); txt(560,y+30,r[3],{size:15,weight:700,fill:i<2?O:G}); });
+  pill(FW/2-110,FH-52,220,34,'Unlock the full board →',{fill:O,stroke:O,tfill:'#fff',weight:700,size:14});
+}
+
+// ============== SHEET B ==============
+function sheetB(){
+  header('Flight TBC 001 — storyboard 2/3','Trust, answers, and the gate (the form) · then the footer');
+  // 06 why fly
+  frame(0,0,'06','Why fly with TheBlock. — key facts',['TOC key-facts tiles: one ink, one orange, two white','say the number: real figures needed from you (marked ?)','tiles count up when they enter view']);
+  rect(0,0,FW,FH,{fill:'#f1f1ef',fillStyle:'solid',stroke:G});
+  txt(FW/2,52,'Why fly with TheBlock.',{size:30,anchor:'middle'}); scribble(250,72,220,1);
+  const tiles=[['Real equity','#3a3a3a','solid'],['Investors from','#fff','solid'],['Licensed partners',O,'solid'],['Minimum ticket','#fff','solid']];
+  tiles.forEach((t,i)=>{ const x=22+i*172; rect(x,110,158,250,{fill:t[1],fillStyle:t[2],stroke:i==2?O:G,roughness:.9}); txt(x+12,134,t[0],{size:13,fill:i==0?'#eee':(i==2?'#222':'#555')}); circ(x+79,235,90,{fill:i==2?'#ffe7d9':'#ececec',fillStyle:'solid',stroke:L}); txt(x+79,246,i==0?'100%':'?',{size:30,anchor:'middle',fill:'#222'}); scribble(x+12,330,130,2,10,{stroke:i==0?'#ccc':L}); });
+
+  // 07 safety briefing
+  frame(1,0,'07','Safety briefing — trust',['giant word like TOC "Security"; paragraph greys in as you scroll','01 KYC/AML · 02 vetted issuers · 03 onchain record · 04 licensed custody','short risk statement sits here, not hidden in the footer']);
+  rect(0,0,FW,FH,{fill:'#fff',fillStyle:'solid',stroke:G});
+  txt(20,120,'Safety briefing',{size:84,fill:'#262626'});
+  txt(24,190,'Before take-off',{size:12,fill:'#777'});
+  ['KYC & AML on every investor','Issuers vetted before listing','Ownership recorded onchain','Assets held by licensed custody'].forEach((s,i)=>{ txt(24,226+i*30,'0'+(i+1),{size:11,fill:'#999'}); txt(52,226+i*30,s,{size:14}); });
+  scribble(380,206,310,5,22,{stroke:G}); scribble(380,316,310,2,22,{stroke:'#d0d0d0'});
+  rect(24,370,FW-48,40,{stroke:O,roughness:1}); txt(36,395,'⚠  Investing involves risk, including loss of capital. Not financial advice.',{size:13});
+
+  // 08 FAQ
+  frame(0,1,'08','Before you board — FAQ',['Let\'sFly "In case you missed anything." + TOC accordion','one open at a time, height + fade 560 ms','last row links straight to the form']);
+  rect(0,0,FW,FH,{fill:'#f1f1ef',fillStyle:'solid',stroke:G});
+  txt(24,40,'FAQ',{size:12,fill:'#777'}); txt(24,80,'In case you',{size:30}); txt(24,116,'missed anything.',{size:30,fill:'#888'});
+  const qs=['What is a TEO?','Why did GTX send me here?','Who can invest?','What is the minimum ticket?','Where are my shares held?','Can I sell later?'];
+  qs.forEach((q,i)=>{ const y=40+i*(i==0?0:1)*58+(i>0?50:0); txt(330,y+20,q,{size:16}); txt(FW-30,y+20,i==0?'×':'+',{size:18,fill:i==0?O:G}); if(i==0){ scribble(330,y+46,330,2,12); } line(330,y+(i==0?78:34),FW-24,y+(i==0?78:34),{stroke:L,roughness:.6}); });
+
+  // 09 gate form
+  frame(1,1,'09','The gate — THE FORM (inline)',['same boarding pass as the-block.com/teo, at full size','code pre-fills from the GTX link (?code=) → one tap','dark again + horizon glow: the page "lands" here']);
+  darkBg(0,0,FW,FH); stars(FW,FH,25); glow(FW,FH,150);
+  txt(FW/2,40,'Final call.',{size:30,anchor:'middle',fill:'#1d1d1d',weight:700});
+  const gp=boardingPass(190,62,340,350,{stub:66});
+  pill(206,100,120,24,'GATE · ACCESS',{size:11,stroke:O,tfill:O});
+  txt(206,160,'Boarding pass',{size:28,weight:700,fill:'#1d1d1d'}); txt(206,192,'required.',{size:28,weight:700,fill:'#1d1d1d'});
+  txt(206,214,'Enter your referral code to continue.',{size:12,fill:'#666'});
+  txt(206,240,'REFERRAL CODE',{size:10,ls:2}); rect(206,248,308,34,{stroke:L}); txt(218,271,'GTX-7Q4K',{size:15,fill:'#999'});
+  pill(206,294,308,34,'Continue →',{fill:O,stroke:O,tfill:'#fff',weight:700,size:15});
+  txt(206,gp+26,'DESTINATION',{size:9,ls:1.5}); txt(206,gp+48,'Global',{size:15,weight:700}); txt(300,gp+26,'STATUS',{size:9,ls:1.5}); txt(300,gp+48,'Locked',{size:15,weight:700,fill:O});
+  arrow(600,270,525,268,{bend:-14}); txt(560,250,'prefilled',{size:15,font:'Caveat',fill:O});
+
+  // 10 footer
+  frame(0,2,'10','Arrivals — footer',['hanging "Departures" sign (Let\'sFly) in TheBlock orange-square style','world clocks like Canute: Dubai (HQ) · Vienna · London · Singapore · New York','TheBlock.FZCO legal, address, socials, privacy, full risk disclosure']);
+  darkBg(0,0,FW,FH);
+  line(330,0,330,40,{stroke:G}); line(390,0,390,40,{stroke:G});
+  rect(270,40,180,50,{fill:'#2b2b2b',fillStyle:'solid',stroke:G}); rect(286,54,22,22,{fill:O,fillStyle:'solid',stroke:O}); txt(318,73,'Departures',{size:20,fill:'#fff',weight:700});
+  ['DXB','VIE','LON','SIN','NYC'].forEach((c,i)=>{ const x=160+i*100; circ(x,150,46,{fill:'#fff',fillStyle:'solid'}); line(x,150,x,135,{roughness:.2}); line(x,150,x+11,154,{roughness:.2}); txt(x,190,c,{size:12,anchor:'middle',weight:700}); });
+  line(24,220,FW-24,220,{stroke:L}); logo(24,240,1.2);
+  scribble(24,290,220,3,14); ['Explore','Company','Contact'].forEach((h,i)=>{ txt(380+i*110,252,h,{size:12,fill:'#555'}); scribble(380+i*110,272,80,3,16); });
+  scribble(24,FH-30,FW-48,1); txt(24,FH-40,'© 2026 TheBlock.FZCO · risk disclosure · privacy',{size:11});
+
+  // nav detail
+  frame(1,2,'+','Always-on controls',['top: flight progress bar (DXB ✈ → GLOBAL) = scroll position','bottom pill nav appears after hero; active stop gets an orange dot','cursor = small orange plane that turns toward travel (TOC cursor rotate)']);
+  rect(0,0,FW,FH,{fill:'#fff',fillStyle:'solid',stroke:L});
+  ox+=0; topProgress(FW,0.55); txt(FW/2,64,'55% of the way',{size:15,font:'Caveat',fill:O,anchor:'middle'});
+  bottomNav(FW/2,190,2); txt(FW/2,250,'Route · Itinerary · Departures · FAQ   +   Board now (opens the form sheet)',{size:13,anchor:'middle'});
+  plane(200,340,2.2,-25); arrow(150,380,190,350,{bend:-10}); txt(60,400,'plane cursor',{size:16,font:'Caveat',fill:O});
+  path('M260,360 C320,320 380,380 460,330',{stroke:L,strokeWidth:1}); txt(470,330,'leaves a faint contrail',{size:16,font:'Caveat',fill:'#777'});
+}
+
+// ============== SHEET C ==============
+function sheetC(){
+  header('Flight TBC 001 — storyboard 3/3: the form flow','One form component, two ways in: inline at the gate (09) or as a sheet from any [Board now] button');
+  frame(0,0,'A','Pop-up sheet over any section (desktop)',['scrim darkens page; pass rises 24 px + scale .97 → 1 (550 ms)','Esc / click outside / × closes; focus trapped inside','same 3 steps as the inline gate']);
+  rect(0,0,FW,FH,{fill:'#555',fillStyle:'hachure',hachureGap:6,stroke:G});
+  txt(40,60,'Departures',{size:30,fill:'#444'}); scribble(40,90,300,4,20,{stroke:'#777'});
+  const p=boardingPass(220,40,280,350,{stub:60}); txt(482,64,'×',{size:20,anchor:'end'});
+  txt(236,110,'Boarding pass',{size:24,weight:700}); txt(236,138,'required.',{size:24,weight:700});
+  rect(236,190,248,30,{stroke:L}); pill(236,236,248,30,'Continue →',{fill:O,stroke:O,tfill:'#fff',weight:700});
+
+  frame(1,0,'B','Phone: bottom sheet',['slides up from 100%; drag down > 110 px closes (TOC connect sheet)','big tap targets ≥ 44 px; code field uses CAPS keyboard','sticky [Board now] in the bottom bar']);
+  rect(0,0,FW,FH,{fill:'#fff',fillStyle:'solid',stroke:L});
+  [[60,'closed'],[290,'open']].forEach(([x,l],k)=>{ rect(x,20,200,390,{strokeWidth:2}); line(x+80,30,x+120,30,{strokeWidth:3,roughness:.3});
+    if(k==0){ txt(x+20,90,'Your seat is',{size:22}); txt(x+20,118,'reserved.',{size:22}); scribble(x+20,150,150,3,14); pill(x+30,360,140,34,'Board now ✈',{fill:O,stroke:O,tfill:'#fff',weight:700}); }
+    else { rect(x,20,200,140,{fill:'#555',fillStyle:'hachure',hachureGap:6,stroke:G}); rect(x+4,150,192,256,{fill:'#fff',fillStyle:'solid'}); line(x+80,162,x+120,162,{strokeWidth:3,roughness:.3}); txt(x+16,196,'Boarding pass',{size:18,weight:700}); txt(x+16,218,'required.',{size:18,weight:700}); rect(x+16,250,168,32,{stroke:L}); pill(x+16,296,168,34,'Continue →',{fill:O,stroke:O,tfill:'#fff',weight:700}); barcode(x+16,350,168,40); } });
+  arrow(270,220,290,300,{bend:-30}); txt(520,120,'drag ↓ to close',{size:17,font:'Caveat',fill:O});
+
+  frame(0,1,'1','Step 1 — code',['same as the-block.com/teo: referral code + Continue','invalid → shake 6 px + "That code isn\'t on the manifest."','status: Locked']);
+  rect(0,0,FW,FH,{fill:'#fbfaf7',fillStyle:'solid',stroke:L});
+  boardingPass(190,30,340,370,{stub:66});
+  txt(206,110,'Boarding pass required.',{size:24,weight:700}); txt(206,170,'REFERRAL CODE',{size:10,ls:2}); rect(206,178,308,34,{stroke:'#B3261E'}); txt(218,201,'GTX-7Q4',{size:15});
+  txt(206,230,'That code isn\'t on the manifest.',{size:12,fill:'#B3261E'}); pill(206,250,308,34,'Continue →',{fill:O,stroke:O,tfill:'#fff',weight:700});
+  txt(206,364,'STATUS',{size:9,ls:1.5}); txt(206,386,'Locked',{size:16,weight:700,fill:O});
+
+  frame(1,1,'2','Step 2 — passenger details (proposed)',['the pass flips (rotateY) to a details side','name · email · country · investor type · ticket size chips · consent','status: Checked in']);
+  rect(0,0,FW,FH,{fill:'#fbfaf7',fillStyle:'solid',stroke:L});
+  boardingPass(150,20,420,395,{stub:56,noHead:true}); txt(554,50,'FLIGHT TBC 001',{size:11,anchor:'end',ls:2});
+  pill(166,42,140,22,'CHECK-IN · 2 OF 2',{size:10,stroke:O,tfill:O});
+  txt(166,100,'Passenger details',{size:24,weight:700});
+  [['FULL NAME',166,118,190],['EMAIL',370,118,184],['COUNTRY OF RESIDENCE',166,176,190],['I AM INVESTING AS',370,176,184]].forEach(([l,x,y,w])=>{ txt(x,y,l,{size:9,ls:1.5}); rect(x,y+8,w,30,{stroke:L}); });
+  txt(370,232,'Individual ▾',{size:12,fill:'#888'});
+  txt(166,250,'TICKET SIZE (USD)',{size:9,ls:1.5}); ['< 10k','10–50k','50–250k','250k +'].forEach((c,i)=>pill(166+i*96,258,88,26,c,{size:12,stroke:i==1?O:L,tfill:i==1?O:G}));
+  rect(166,298,14,14,{}); txt(188,310,'I agree to be contacted and accept the privacy policy',{size:11});
+  pill(166,322,388,30,'Board the flight →',{fill:O,stroke:O,tfill:'#fff',weight:700});
+
+  frame(0,2,'3','Step 3 — boarded (success)',['barcode laser-scans, status Locked → Boarded, stamp lands','stub tears off along the perforation, plane takes off over the horizon','"What happens next" + Add to calendar · WhatsApp us']);
+  darkBg(0,0,FW,FH); glow(FW,FH,160);
+  boardingPass(160,30,320,300,{stub:70}); txt(176,110,'You\'re on board.',{size:28,weight:700});
+  scribble(176,140,250,2,14); line(170,282,470,282,{stroke:'#e33',strokeWidth:2,roughness:.3});
+  ell(380,200,120,60,{stroke:O,strokeWidth:2.5}); txt(380,207,'BOARDED',{size:18,anchor:'middle',fill:O,weight:700});
+  rect(520,236,110,64,{fill:'#fff',fillStyle:'solid'}); txt(530,258,'STUB',{size:10,ls:2}); barcode(530,266,90,26); arrow(484,290,516,270,{bend:6});
+  path('M20,422 C250,418 470,380 630,200',{stroke:O,strokeWidth:1.5}); plane(640,186,1.6,-48);
+  pill(160,350,150,30,'Add to calendar',{fill:'#fff'}); pill(320,350,150,30,'WhatsApp us',{fill:'#fff'});
+
+  frame(1,2,'✓','Entry points to the form',['6 ways in — nobody has to scroll to the bottom','all open the SAME form (sheet), except 09 which is inline','URL ?code=XXXX skips typing; #board opens the sheet on load']);
+  rect(0,0,FW,FH,{fill:'#fff',fillStyle:'solid',stroke:L});
+  const eps=['01 Hero · Board now','03 Ticket ends in nav button','04 After stop 04 · Take off','05 Unlock the full board','Bottom nav · Board now (always)','09 The gate (inline)'];
+  eps.forEach((e,i)=>{ const y=40+i*58; pill(30,y,270,34,e,{size:13,stroke:i==5?O:L}); arrow(306,y+17,460,220,{bend:(i-2.5)*8,stroke:L}); });
+  boardingPass(470,140,210,170,{stub:44,small:true}); txt(486,200,'FORM',{size:26,weight:700}); txt(486,226,'(one component)',{size:12,fill:'#777'});
+}
+
+({A:sheetA,B:sheetB,C:sheetC})[SHEET]();
+svg.setAttribute('height', 150+3*(FH+190)-60);
+document.fonts.ready.then(()=>document.body.setAttribute('data-ready','1'));
+</script>
+</body></html>
