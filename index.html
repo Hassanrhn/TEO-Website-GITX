@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flight TBC 001 · Choose a scenario · TheBlock. Capital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='12' width='40' height='40' rx='4' fill='%23FF6F00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/css/base.css">
+<style>
+  body{background:var(--sky)}
+  .pick{position:relative;min-height:100svh;overflow:clip;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:100px var(--gut) 80px;text-align:center}
+  .pick .jet{position:absolute;right:-12vw;bottom:-8vh;width:min(1100px,80vw);max-width:none;opacity:.95;pointer-events:none;filter:drop-shadow(0 40px 40px rgba(0,0,0,.2));animation:jetIn 2s var(--ease) both}
+  .pick .cloud{position:absolute;left:-10vw;top:-6vh;width:50vw;max-width:none;opacity:.9;pointer-events:none}
+  .pick .logo{position:absolute;left:var(--gut);top:26px;color:var(--ink)}
+  .pick h1{position:relative;font:300 clamp(44px,6vw,92px)/.95 var(--sans);letter-spacing:-.055em;color:#141414}
+  .pick h1 span{color:var(--mist)}
+  .cards{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:14px}
+  .card{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:24px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 30px 60px -30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.8);text-align:left;text-decoration:none;color:var(--ink);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
+  .card small{font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--orange-600)}
+  .card b{font:300 34px/1 var(--sans);letter-spacing:-.04em}
+  .card p{font:400 15px/1.5 var(--sans);color:#5d5d63}
+  .card span{margin-top:6px;font:400 11px/1.5 var(--mono);letter-spacing:.1em;color:var(--mist);text-transform:uppercase}
+  @media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 40px 70px -30px rgba(0,0,0,.45),inset 0 0 0 1px var(--orange)}}
+  @media (max-width:809.98px){.cards{grid-template-columns:1fr}.pick .jet{width:140vw;right:-50vw;opacity:.5}}
+</style>
+</head>
+<body>
+<main class="pick">
+  <img class="cloud" src="shared/img/cloud-1.webp" alt="">
+  <img class="jet" src="shared/img/jet-full.webp" alt="">
+  <span class="logo"><i></i>TheBlock<b>.</b><em>Capital</em></span>
+  <span class="lab">Flight TBC 001 · Investor landing · Review build</span>
+  <h1>Two routes <span>to the same gate.</span></h1>
+  <div class="cards">
+    <a class="card" href="v1/"><small>SCENARIO V1</small><b>The full journey</b><p>Every stop of the story: idea, ticket, itinerary, departures, partners, key facts, safety, FAQ, gate and arrivals.</p><span>12 sections · ≈ 14 screens · 3 pinned scenes</span></a>
+    <a class="card" href="v2/"><small>SCENARIO V2</small><b>Four scrolls</b><p>The same story folded into four screens. Detail lives in drawers; motion plays on enter and between screens.</p><span>4 screens · phone ≈ 6 · no pinning</span></a>
+  </div>
+</main>
+</body>
+</html>
