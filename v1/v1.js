@@ -1,6 +1,6 @@
 /* V1 · full journey: scroll-linked scenes (hero, idea orbit, investor pass, facts, protection) */
 import { buildBoard, buildPartners, words } from '../shared/js/content.js';
-import { mountMap } from '../shared/js/worldmap.js';
+import { mountMap, mountGlobe } from '../shared/js/worldmap.js';
 
 const { $, $$, clamp01, REDUCED, PHONE, pinProgress, passProgress } = window.TEO;
 
@@ -16,7 +16,10 @@ const CITIES = [
   ['Hong Kong', 'HKG', [114.17, 22.3]], ['Toronto', 'YYZ', [-79.38, 43.65]], ['São Paulo', 'GRU', [-46.63, -23.55]],
   ['Tokyo', 'TYO', [139.7, 35.68]], ['Johannesburg', 'JNB', [28.05, -26.2], 1], ['Sydney', 'SYD', [151.2, -33.87]]
 ];
+const hubLabel = $('.orb-core').cloneNode(true); hubLabel.classList.add('og');
 const map = mountMap($('.wmap'), { hub: { ll: [55.27, 25.2], el: $('.orb-core') }, cities: CITIES });
+// phones: the same routes on a spinning dotted globe
+const globe = mountGlobe($('.wglobe'), { hub: [55.27, 25.2], cities: CITIES, label: hubLabel });
 const orbN = $('[data-orbn]');
 
 /* place an element along an SVG path inside a scaled <svg> */
@@ -37,7 +40,7 @@ window.TEO.aclocks();
 
 /* ---------- scroll scenes ---------- */
 const idea = $('#idea'), ticket = $('#stake'), safety = $('#protection'), dep = $('#offerings'), facts = $('#facts'), gate = $('#access');
-const wmapEl = $('.wmap'), faGhost = $('.fa-chartbg'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
+const faGhost = $('.fa-chartbg'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
 const tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
 
 /* eased values: scroll sets the target, each frame glides toward it (soft, frame-rate independent) */
@@ -68,12 +71,7 @@ function render() {
   const join = ease('join', REDUCED ? 1 : clamp01((pi - .38) / .5));
   idea.style.setProperty('--op', join.toFixed(3));
   orbN.textContent = map.setProgress(join);
-  // phone: the map sits in a square tile and pans Dubai → the Americas → Asia-Pacific as routes draw
-  if (PHONE()) {
-    const span = Math.max(0, wmapEl.offsetWidth - wmapEl.parentNode.clientWidth), hubX = .63 * wmapEl.offsetWidth - wmapEl.parentNode.clientWidth / 2;
-    const k = join < .5 ? hubX * (1 - join / .5) : span * ((join - .5) / .5);
-    wmapEl.style.setProperty('--pan', Math.max(0, Math.min(span, k)).toFixed(1));
-  } else wmapEl.style.removeProperty('--pan');
+  globe.setProgress(join);
 
   // 03 your stake: pass straightens, fields type in, stub tears off
   const pt = REDUCED ? 1 : pinProgress(ticket);
@@ -106,7 +104,20 @@ function render() {
 let raf = 0;
 const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); settle(); }); };
 addEventListener('scroll', onScroll, { passive: true });
+window.TEO.onFrame(() => { if (raf) { cancelAnimationFrame(raf); raf = 0; } render(); settle(); });
 addEventListener('resize', onScroll);
 render();
+
+/* journey rail on phones: drag with a mouse too (touch and trackpads scroll natively) */
+const rail = $('.jr-cards');
+if (rail) {
+  let d = null;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || rail.scrollWidth <= rail.clientWidth) return; d = { x: e.clientX, s: rail.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) { d.moved = true; rail.classList.add('drag'); } rail.scrollLeft = d.s - dx; });
+  addEventListener('pointerup', () => {
+    if (!d) return; const moved = d.moved; d = null; rail.classList.remove('drag');
+    if (moved) { const w = rail.querySelector('.jc').offsetWidth + 14; rail.scrollTo({ left: Math.round(rail.scrollLeft / w) * w, behavior: 'smooth' }); }
+  });
+}
 
 $$('[data-year]').forEach(el => (el.textContent = new Date().getFullYear()));

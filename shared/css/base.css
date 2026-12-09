@@ -271,6 +271,25 @@ html.lock,html.lock body{overflow:hidden}
 .clocks b{display:block;margin-top:6px;font:300 22px/1 var(--sans);letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
 .clocks .hub b{color:var(--orange)}
 
+/* ---------- preloader: percentage counter on a dark sheet that lifts away ---------- */
+.pl-n{pointer-events:auto;background:#191919;color:#fff;transition:transform 1s var(--curtain),border-radius 1s var(--curtain)}
+.pl-n.out{transform:translateY(-101%);border-radius:0 0 40% 40%/0 0 12% 12%}
+.pl-n>*{transition:opacity .35s ease}
+.pl-n.out>*{opacity:0}
+.pl-logo{position:absolute;left:var(--gut);top:26px;display:flex;align-items:center;gap:8px;font:400 20px/1 var(--sans);letter-spacing:-.03em}
+.pl-logo i{position:relative;width:22px;height:22px;background:var(--orange)}
+.pl-logo i::after{content:"";position:absolute;left:51%;top:51%;width:37.5%;height:37.5%;background:#191919}
+.pl-logo em{font-style:normal;color:var(--orange)}
+.pl-wait,.pl-yr{position:absolute;top:50%;transform:translateY(-50%);font:400 15px/1 var(--sans);color:rgba(255,255,255,.55)}
+.pl-wait{left:25%;translate:-50% 0}.pl-yr{right:25%;translate:50% 0;font-size:13px}
+.pl-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:flex-start;font:400 clamp(96px,10vw,150px)/1 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.pl-num sup{font-size:.3em;margin:.05em 0 0 .25em;letter-spacing:0}
+.pl-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.08)}
+.pl-bar i{display:block;height:100%;background:var(--orange);transform-origin:left;transform:scaleX(0)}
+@media (max-width:809.98px){
+  .pl-wait{left:var(--gut);top:auto;bottom:40px;translate:none;transform:none;font-size:13px}
+  .pl-yr{right:var(--gut);top:auto;bottom:40px;translate:none;transform:none}
+}
 /* ---------- preloader (stairs curtain + split-flap) ---------- */
 .pl{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
 .pl-stairs{position:absolute;inset:0;display:flex}
@@ -352,7 +371,7 @@ html.loading .hero *{animation-play-state:paused!important}
 .hs-c1,.hs-c2{transform:translateY(calc(var(--p)*var(--cy)*60vh)) scale(calc(1 + var(--p)*.25))}
 .hs-jet{position:absolute;z-index:2;left:-20.4vw;top:calc(88svh - 36.7vw);width:120vw;max-width:none;transform-origin:42% 65%;
   transform:translate3d(calc(var(--mx,0)*-10px),calc(var(--p)*-10vh + var(--my,0)*-6px),0) scale(calc(1 + var(--p)*.12)) rotate(calc(var(--p)*-2deg));
-  filter:drop-shadow(0 40px 40px rgba(0,0,0,.18));will-change:transform}
+  will-change:transform}
 .hs-jet-in{position:absolute;inset:0;z-index:2;opacity:0;animation:jetIn 2s var(--ease) .25s forwards;pointer-events:none}
 @keyframes jetIn{from{opacity:0;transform:translate3d(-18vw,4vh,0) rotate(1.5deg)}to{opacity:1;transform:none}}
 .hs-glow{position:absolute;z-index:2;left:calc(30vw - 7.6vw);top:calc(88svh - 7.6vw);width:15.2vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.55) 0%,rgba(255,111,0,.25) 35%,rgba(255,111,0,0) 70%);mix-blend-mode:screen;animation:engine 2.6s ease-in-out infinite;pointer-events:none;transform:translate3d(0,calc(var(--p)*-10vh),0) scale(calc(1 + var(--p)*.12))}

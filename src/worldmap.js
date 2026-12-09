@@ -8,13 +8,9 @@
 import { geoNaturalEarth1, geoPath, geoContains } from 'd3-geo';
 import { feature } from 'topojson-client';
 import world from 'world-atlas/countries-110m.json';
+import { NAMES } from './names.js';
+export { mountGlobe } from './globe2d.js';
 
-const NAMES = {
-  'United States of America': 'United States', 'Dem. Rep. Congo': 'DR Congo', 'Central African Rep.': 'Central African Republic',
-  'Bosnia and Herz.': 'Bosnia and Herzegovina', 'Dominican Rep.': 'Dominican Republic', 'Eq. Guinea': 'Equatorial Guinea',
-  'S. Sudan': 'South Sudan', 'Solomon Is.': 'Solomon Islands', 'Falkland Is.': 'Falkland Islands', 'W. Sahara': 'Western Sahara',
-  'N. Cyprus': 'Northern Cyprus', 'Fr. S. Antarctic Lands': 'French Southern Lands', 'eSwatini': 'Eswatini', 'Macedonia': 'North Macedonia'
-};
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 1000, STEP = 8.5;
 
@@ -22,8 +18,6 @@ export function mountMap(root, { hub, cities }) {
   const countries = feature(world, world.objects.countries).features.filter(f => f.properties.name !== 'Antarctica');
   const proj = geoNaturalEarth1().fitWidth(W, { type: 'Sphere' });
   const y0 = proj([0, 84])[1], y1 = proj([0, -57])[1], H = y1 - y0;
-  const P = ll => { const [x, y] = proj(ll); return [x, y - y0]; };
-  root.style.setProperty('--ar', (W / H).toFixed(4));
 
   /* land dots, each tagged with its country (one colour per country in an off-screen raster) */
   const off = document.createElement('canvas'); off.width = W; off.height = Math.ceil(H);
@@ -37,14 +31,19 @@ export function mountMap(root, { hub, cities }) {
     const k = (Math.floor(y) * off.width + Math.floor(x)) * 4;
     if (px[k + 3] > 200) dots.push({ x, y, c: px[k] + (px[k + 1] << 8) - 1 });
   }
+  // crop to the land itself so the map sits optically centred (the projection leaves empty ocean on the left)
+  const X0 = Math.min(...dots.map(d => d.x)) - STEP, VW = Math.max(...dots.map(d => d.x)) + STEP - X0;
+  dots.forEach(d => { d.x -= X0; });
+  const P = ll => { const [x, y] = proj(ll); return [x - X0, y - y0]; };
+  root.style.setProperty('--ar', (VW / H).toFixed(4));
 
   /* layers */
   root.innerHTML = `<canvas class="wm-dots"></canvas>
-    <svg class="wm-svg" viewBox="0 0 ${W} ${H.toFixed(1)}" preserveAspectRatio="none"><g class="wm-arcs"></g><g class="wm-pin"></g></svg>
+    <svg class="wm-svg" viewBox="0 0 ${VW.toFixed(1)} ${H.toFixed(1)}" preserveAspectRatio="none"><g class="wm-arcs"></g><g class="wm-pin"></g></svg>
     <div class="wm-chips"></div><div class="wm-tip" aria-live="polite"></div>`;
   const cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
   const arcs = root.querySelector('.wm-arcs'), pinG = root.querySelector('.wm-pin'), chipBox = root.querySelector('.wm-chips'), tip = root.querySelector('.wm-tip');
-  const pct = ([x, y]) => [x / W * 100 + '%', y / H * 100 + '%'];
+  const pct = ([x, y]) => [x / VW * 100 + '%', y / H * 100 + '%'];
 
   const [hx, hy] = P(hub.ll);
   if (hub.el) { hub.el.style.left = pct([hx, hy])[0]; hub.el.style.top = pct([hx, hy])[1]; root.appendChild(hub.el); }
@@ -71,9 +70,9 @@ export function mountMap(root, { hub, cities }) {
     glow += ((pick >= 0 ? 1 : 0) - glow) * (1 - Math.exp(-dt * 8));
     const dpr = Math.min(2, devicePixelRatio || 1), cw = root.clientWidth, ch = root.clientHeight;
     if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
-    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const r = Math.max(1.25, 1.9 * W / cw);
+    ctx.setTransform(cv.width / VW, 0, 0, cv.height / H, 0, 0);
+    ctx.clearRect(0, 0, VW, H);
+    const r = Math.max(1.25, 1.9 * VW / cw);
     ctx.fillStyle = '#CFCFD6';
     ctx.beginPath(); dots.forEach(d => { if (d.c !== pick) { ctx.moveTo(d.x + r, d.y); ctx.arc(d.x, d.y, r, 0, 6.2832); } }); ctx.fill();
     if (pick >= 0) {
@@ -89,11 +88,11 @@ export function mountMap(root, { hub, cities }) {
   root.addEventListener('click', e => {
     if (e.target.closest('a,button')) return;
     const b = root.getBoundingClientRect();
-    const x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
-    const ll = proj.invert([x, y + y0]);
+    const x = (e.clientX - b.left) / b.width * VW, y = (e.clientY - b.top) / b.height * H;
+    const ll = proj.invert([x + X0, y + y0]);
     const i = ll ? countries.findIndex(f => geoContains(f, ll)) : -1;
     pick = i; redraw();
-    const flip = x > W * .7, dx = flip ? 70 : -70, dy = -64;
+    const flip = x > VW * .7, dx = flip ? 70 : -70, dy = -64;
     pinG.innerHTML = '';
     const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'wm-arrow' + (i < 0 ? ' sea' : ''));
     g.innerHTML = `<circle class="rip" cx="${x}" cy="${y}" r="5"/><circle class="pt" cx="${x}" cy="${y}" r="3.2"/>` +
@@ -104,7 +103,7 @@ export function mountMap(root, { hub, cities }) {
       const n = countries[i].properties.name;
       tip.textContent = NAMES[n] || n;
       tip.className = 'wm-tip on' + (flip ? ' r' : '');
-      tip.style.left = (x + dx) / W * 100 + '%'; tip.style.top = (y + dy) / H * 100 + '%';
+      tip.style.left = (x + dx) / VW * 100 + '%'; tip.style.top = (y + dy) / H * 100 + '%';
     } else tip.className = 'wm-tip';
   });
 

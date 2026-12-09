@@ -153,6 +153,7 @@ function clocks(root = document) {
 function preloader() {
   const pl = $('.pl'); const html = document.documentElement;
   if (!pl) { html.classList.remove('loading'); return Promise.resolve(); }
+  if ($('.pl-pct', pl)) return counter(pl, html);
   const t = $('.pl-flap', pl);
   const seen = sessionStorage.getItem('teo-pl');
   const go = () => new Promise(res => {
@@ -164,6 +165,32 @@ function preloader() {
   sessionStorage.setItem('teo-pl', 1);
   const ready = new Promise(r => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
   return Promise.all([flap(t, t.dataset.text, { dur: 700, stagger: 55 }), ready, new Promise(r => setTimeout(r, 1100))]).then(go);
+}
+
+/* percentage loader: counts with real load progress (images), never faster than ~1.4s, then lifts away */
+function counter(pl, html) {
+  const num = $('.pl-pct', pl), bar = $('.pl-bar i', pl);
+  const done = () => new Promise(res => {
+    pl.classList.add('out'); html.classList.remove('loading');
+    setTimeout(res, 250); setTimeout(() => pl.remove(), 1400);
+  });
+  if (REDUCED || sessionStorage.getItem('teo-pl')) { html.classList.remove('loading'); pl.remove(); return Promise.resolve(); }
+  sessionStorage.setItem('teo-pl', 1);
+  const imgs = [...document.images].filter(i => i.loading !== 'lazy');
+  const loaded = () => imgs.filter(i => i.complete).length / Math.max(1, imgs.length);
+  let shown = 0, last = 0; const t0 = performance.now();
+  return new Promise(res => {
+    const frame = now => {
+      const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+      const ready = document.readyState === 'complete' ? 1 : .9 * loaded();
+      const target = Math.min(ready * 100, (now - t0) / 14);        // at most 100% in 1.4s
+      shown += (target - shown) * (1 - Math.exp(-dt * 6));
+      if (target >= 100 && shown > 99.4) shown = 100;
+      num.textContent = Math.floor(shown); bar.style.transform = `scaleX(${shown / 100})`;
+      if (shown < 100) requestAnimationFrame(frame); else setTimeout(() => done().then(res), 220);
+    };
+    requestAnimationFrame(frame);
+  });
 }
 
 /* ---------------- plane cursor ---------------- */
@@ -391,7 +418,7 @@ function chrome({ heroSel = '.hero', links = [] } = {}) {
     let cur = -1; targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight * .5) cur = i; });
     items.forEach((a, i) => a.setAttribute('aria-current', i === cur ? 'true' : 'false'));
   };
-  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); onFrame(upd); upd();
 }
 
 /* ---------------- scroll progress of a tall (pinned) section ---------------- */
@@ -408,6 +435,11 @@ function passProgress(el) {
 /* ---------------- boot ---------------- */
 /* ---------------- smooth scroll: wheel input eases toward its target; touch keeps native momentum ---------------- */
 const smooth = { y: 0, t: 0, on: false, run: false };
+/* scroll-linked scenes register here; the eased wheel scroller calls them right after it moves the page,
+   so pinned/sticky content and JS-driven transforms update in the same frame (no one-frame lag) */
+const hooks = [];
+const onFrame = f => hooks.push(f);
+
 function smoothScroll() {
   const max = () => document.documentElement.scrollHeight - innerHeight;
   const ease = t => 1 - Math.pow(1 - t, 3);
@@ -420,6 +452,7 @@ function smoothScroll() {
       if (k >= 1) { smooth.t = smooth.y; jump = null; }
     } else smooth.y += (smooth.t - smooth.y) * (1 - Math.exp(-dt * 6.5));
     window.scrollTo(0, smooth.y);
+    hooks.forEach(f => f());
     if (jump || Math.abs(smooth.t - smooth.y) > .4) requestAnimationFrame(frame);
     else { window.scrollTo(0, smooth.t); smooth.run = false; last = 0; }
   };
@@ -440,6 +473,7 @@ function smoothScroll() {
   smooth.on = true; smooth.y = smooth.t = scrollY;
   addEventListener('wheel', e => {
     if (e.ctrlKey || document.documentElement.classList.contains('lock') || e.target.closest('.gx,.dw,[data-native-scroll]')) return;
+    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   // sideways swipes stay native (card rails)
     e.preventDefault();
     jump = null;
     const d = Math.max(-260, Math.min(260, e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY));
@@ -463,7 +497,7 @@ function boot(opts = {}) {
   return preloader().then(() => ({ modal: M }));
 }
 
-window.TEO = { $, $$, clamp01, REDUCED, PHONE, PLANE, ARROW, CLOSE, CFG, Starfield, flap, reveals, pinProgress, passProgress, gate, boot };
+window.TEO = { onFrame, $, $$, clamp01, REDUCED, PHONE, PLANE, ARROW, CLOSE, CFG, Starfield, flap, reveals, pinProgress, passProgress, gate, boot };
 })();
 
 /* ---------- premium layer: sky hero motion, takeoff fly-over, analog clocks ---------- */
@@ -489,6 +523,7 @@ window.TEO = { $, $$, clamp01, REDUCED, PHONE, PLANE, ARROW, CLOSE, CFG, Starfie
     const kick = () => { if (!raf) raf = requestAnimationFrame(set); };
     addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', kick);
+    window.TEO.onFrame(() => { if (raf) { cancelAnimationFrame(raf); raf = 0; } set(); });
     if (!REDUCED) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; kick(); }, { passive: true });
     set();
   }

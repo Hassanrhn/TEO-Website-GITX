@@ -59,19 +59,19 @@ export function buildBoard(board, rows = ROWS, { clock } = {}) {
 
 /* What we offer. PLACEHOLDER list: confirm the services and wording before launch. */
 export const SERVICES = [
-  ['Tokenised equity offerings', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
-  ['Investor onboarding & KYC', 'M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-8 19a8 8 0 0 1 16 0z'],
-  ['Deal rooms & due diligence', 'M4 4h16v4H4zm0 6h10v4H4zm0 6h16v4H4z'],
-  ['Licensed custody', 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z'],
-  ['Onchain cap table', 'M3 9 12 3l9 6v2H3zm2 3h2v7H5zm4 0h2v7H9zm4 0h2v7h-2zm4 0h2v7h-2z'],
-  ['Founder pitch events', 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm-6 8h1.5a4.5 4.5 0 0 0 9 0H18a6 6 0 0 1-5.2 6v3h-1.6v-3A6 6 0 0 1 6 11z'],
-  ['Portfolio dashboard', 'M3 17l6-6 4 4 8-8v4h1V5h-6v1h4l-7 7-4-4-7 7z'],
-  ['Share transfers', 'M7 7h11l-3-3 1-1 5 5-5 5-1-1 3-3H7zm10 10H6l3 3-1 1-5-5 5-5 1 1-3 3h11z'],
-  ['Company tokenisation', 'M8 7 3 12l5 5 1-1-4-4 4-4zm8 0-1 1 4 4-4 4 1 1 5-5z'],
-  ['Investor updates & reporting', 'M2 6h20v12H2zm0 3h20v2H2z']
+  ['Tokenised equity offerings', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/>'],
+  ['Investor onboarding & KYC', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'],
+  ['Deal rooms & due diligence', '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>'],
+  ['Licensed custody', '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'],
+  ['Onchain cap table', '<path d="M4 20h16M6 16v-5M10 16V8M14 16v-6M18 16V5"/>'],
+  ['Founder pitch events', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>'],
+  ['Portfolio dashboard', '<path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/>'],
+  ['Share transfers', '<path d="M5 8h13l-3-3M19 16H6l3 3"/>'],
+  ['Company tokenisation', '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>'],
+  ['Investor updates & reporting', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>']
 ];
 export const PARTNERS = SERVICES;
-const logo = ([n]) => `<span class="plogo">${n}</span>`;
+const logo = ([n, ic]) => `<span class="plogo"><i class="pl-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></i>${n}</span>`;
 export function buildPartners(rows) {
   rows.forEach((mq, k) => {
     const list = k % 2 ? SERVICES.slice(5).concat(SERVICES.slice(0, 5)) : SERVICES;
