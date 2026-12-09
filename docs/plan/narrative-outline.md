@@ -6,7 +6,9 @@
 **Look and motion:** TheOrangeCard-Business system (Geist 300 headlines, JetBrains Mono labels, ink, white and `#FF6F00`, starfield hero with an orange horizon glow, scroll-linked blur reveals, pill nav, 28 px rounded sheets)
 **Story device:** airline travel, carried over from the TheBlock. Capital Instagram carousel ("Local → Global", Flight TBC 001, step pills, statuses)
 
-Sketches: [`sketches/`](sketches/)
+Sketches: [`sketches/v1/`](sketches/v1/)
+
+> **Superseded:** the page structure is now the 4-scroll V2. See [`v2-4-scroll-outline.md`](v2-4-scroll-outline.md).
 
 ---
 
