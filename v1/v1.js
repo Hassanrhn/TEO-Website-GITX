@@ -37,12 +37,13 @@ window.TEO.aclocks();
 
 /* ---------- scroll scenes ---------- */
 const idea = $('#idea'), ticket = $('#stake'), safety = $('#protection'), dep = $('#offerings'), facts = $('#facts'), gate = $('#access');
-const wmapEl = $('.wmap'), faGhost = $('.fa-ghost'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
+const wmapEl = $('.wmap'), faGhost = $('.fa-chartbg'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
 const tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
 
 function render() {
   // hand-off from the hero: the idea headline rises out of blur as the hero veils over
-  const en = REDUCED ? 1 : clamp01(1.15 - idea.getBoundingClientRect().top / innerHeight);
+  // (phones skip the hand-off blur so nothing between the two sections reads as empty)
+  const en = REDUCED || PHONE() ? 1 : clamp01(1.15 - idea.getBoundingClientRect().top / innerHeight);
   idea.style.setProperty('--en', en.toFixed(3));
 
   // 02 idea: line A greys in, the company unlocks, line B greys in while routes reach investor cities
@@ -55,6 +56,12 @@ function render() {
   const join = REDUCED ? 1 : clamp01((pi - .38) / .5);
   idea.style.setProperty('--op', join.toFixed(3));
   orbN.textContent = map.setProgress(join);
+  // phone: the map sits in a square tile and pans Dubai → the Americas → Asia-Pacific as routes draw
+  if (PHONE()) {
+    const span = Math.max(0, wmapEl.offsetWidth - wmapEl.parentNode.clientWidth), hubX = .63 * wmapEl.offsetWidth - wmapEl.parentNode.clientWidth / 2;
+    const k = join < .5 ? hubX * (1 - join / .5) : span * ((join - .5) / .5);
+    wmapEl.style.setProperty('--pan', Math.max(0, Math.min(span, k)).toFixed(1));
+  } else wmapEl.style.removeProperty('--pan');
 
   // 03 your stake: pass straightens, fields type in, stub tears off
   const pt = REDUCED ? 1 : pinProgress(ticket);

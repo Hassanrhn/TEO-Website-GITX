@@ -172,7 +172,8 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pass-route b{font:300 40px/1 var(--sans);letter-spacing:-.04em}
 .pass-route small{display:block;margin-top:6px;font:400 10px/1 var(--mono);letter-spacing:.12em;color:var(--grey-600);text-transform:uppercase}
 .pass-route .ln{flex:1;position:relative;height:1px;border-top:1px dashed var(--grey-300)}
-.pass-route .ln svg{position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;color:var(--orange);background:#fff;padding:0 2px}
+.pass-route .ln svg{position:absolute;left:0;top:-9px;width:18px;height:18px;margin-left:-9px;color:var(--orange);background:#fff;padding:0 2px;animation:fly 3.6s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes fly{0%{left:0;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
 .pass h3{margin:18px 0 6px;font:400 28px/1.1 var(--sans);letter-spacing:-.03em}
 .pass .sub{font:400 15px/1.45 var(--sans);color:var(--grey-600)}
 .pass form{margin-top:18px;display:grid;gap:10px}
@@ -386,6 +387,9 @@ html.loading .hero *{animation-play-state:paused!important}
   .hs-glow{left:calc(37.6vw - 12vw);top:calc(74svh - 12vw);width:24vw}
   .hs-c1{width:90vw;left:-30vw}.hs-c2{width:80vw;right:-36vw;top:6vh}
   .hs-fade{height:30svh}
+  .hero-sky::after{display:none}
+  .hero-sky{height:82svh;min-height:600px}
+  .hs-scroll{bottom:18px}
     .hs-copy{top:96px}
   .hs-copy .cta .btn{flex:1}
 }
