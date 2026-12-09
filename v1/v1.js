@@ -40,6 +40,18 @@ const idea = $('#idea'), ticket = $('#stake'), safety = $('#protection'), dep = 
 const wmapEl = $('.wmap'), faGhost = $('.fa-chartbg'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
 const tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
 
+/* eased values: scroll sets the target, each frame glides toward it (soft, frame-rate independent) */
+const S = {}, T = {}; let lastT = 0, settling = false;
+const ease = (k, t) => { T[k] = t; if (S[k] == null || REDUCED) S[k] = t; return S[k]; };
+function step(now) {
+  const dt = Math.min(.05, lastT ? (now - lastT) / 1000 : .016); lastT = now;
+  let moving = false;
+  for (const k in T) { const d = T[k] - S[k]; if (Math.abs(d) > 1e-4) { S[k] += d * (1 - Math.exp(-dt * 7)); moving = true; } else S[k] = T[k]; }
+  render();
+  if (moving) requestAnimationFrame(step); else { settling = false; lastT = 0; }
+}
+const settle = () => { if (!settling) { settling = true; requestAnimationFrame(step); } };
+
 function render() {
   // hand-off from the hero: the idea headline rises out of blur as the hero veils over
   // (phones skip the hand-off blur so nothing between the two sections reads as empty)
@@ -53,7 +65,7 @@ function render() {
   pitchB.forEach((w, i) => w.classList.toggle('on', b > i / pitchB.length));
   idea.classList.toggle('swap', pi > .36);
   idea.classList.toggle('open', pi > .36);
-  const join = REDUCED ? 1 : clamp01((pi - .38) / .5);
+  const join = ease('join', REDUCED ? 1 : clamp01((pi - .38) / .5));
   idea.style.setProperty('--op', join.toFixed(3));
   orbN.textContent = map.setProgress(join);
   // phone: the map sits in a square tile and pans Dubai → the Americas → Asia-Pacific as routes draw
@@ -80,11 +92,11 @@ function render() {
   } else if (!typed[0].el.textContent) typed.forEach(t => (t.el.textContent = t.txt));
 
   // parallax on the photographic sections; in "Equity" a growth line draws left to right and fills the word
-  dep.style.setProperty('--dp', passProgress(dep).toFixed(4));
-  const fk = REDUCED ? 1 : clamp01((passProgress(facts) - .12) / .5);
+  dep.style.setProperty('--dp', ease('dp', passProgress(dep)).toFixed(4));
+  const fk = ease('fk', REDUCED ? 1 : clamp01((passProgress(facts) - .12) / .5));
   faGhost.style.setProperty('--fk', fk.toFixed(4));
   along(faSvg, faLine, faDot, Math.max(.001, fk));
-  gate.style.setProperty('--gp', passProgress(gate).toFixed(4));
+  gate.style.setProperty('--gp', ease('gp', passProgress(gate)).toFixed(4));
 
   // 07 protection: paragraph greys in word by word (ghost word and shield stay put)
   const sp = passProgress(safety);
@@ -92,7 +104,7 @@ function render() {
   sfWords.forEach((w, i) => w.classList.toggle('on', REDUCED || g > i / sfWords.length));
 }
 let raf = 0;
-const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); settle(); }); };
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 render();

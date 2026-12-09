@@ -418,7 +418,7 @@ function smoothScroll() {
       const k = Math.min(1, (now - jump.t0) / jump.d);
       smooth.y = jump.from + (jump.to - jump.from) * ease(k);
       if (k >= 1) { smooth.t = smooth.y; jump = null; }
-    } else smooth.y += (smooth.t - smooth.y) * (1 - Math.exp(-dt * 9));
+    } else smooth.y += (smooth.t - smooth.y) * (1 - Math.exp(-dt * 6.5));
     window.scrollTo(0, smooth.y);
     if (jump || Math.abs(smooth.t - smooth.y) > .4) requestAnimationFrame(frame);
     else { window.scrollTo(0, smooth.t); smooth.run = false; last = 0; }
@@ -442,7 +442,7 @@ function smoothScroll() {
     if (e.ctrlKey || document.documentElement.classList.contains('lock') || e.target.closest('.gx,.dw,[data-native-scroll]')) return;
     e.preventDefault();
     jump = null;
-    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    const d = Math.max(-260, Math.min(260, e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY));
     if (!smooth.run) smooth.y = smooth.t = scrollY;
     smooth.t = Math.max(0, Math.min(max(), smooth.t + d));
     kick();
