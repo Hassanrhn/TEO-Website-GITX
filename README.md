@@ -6,7 +6,7 @@ There are two scenarios built from the same parts:
 
 | | Scenario | Length (1440×900) | Notes |
 |---|---|---|---|
-| [`v1/`](v1/) | **The full journey** | 12 sections, about 14 screens | 3 pinned scroll scenes (idea, ticket, itinerary) |
+| [`v1/`](v1/) | **The full journey (final)** | 9 sections, about 12 screens | 2 pinned scroll scenes (idea orbit, investor pass) |
 | [`v2/`](v2/) | **Four scrolls** | 4 screens; about 6 on a phone | Nothing is pinned. Motion plays on enter and between screens, and detail opens in drawers. |
 
 [`index.html`](index.html) is a page that lets you choose between the two.
@@ -101,7 +101,8 @@ npm run build
 
 ## Placeholders to replace before launch
 
-- **Partner logos:** generic role marks for now. Replace them in `shared/js/content.js` once you have the files and permission to show them.
+- **Services list:** the ten services in "What we offer" are a draft. Confirm them in `SERVICES` in `shared/js/content.js`.
+- **Offerings and countdown:** the rows in `ROWS` (`shared/js/content.js`) open and close relative to page load; set real dates before launch.
 - **Key figures:** 40+ countries and a $1,000 minimum ticket are placeholders. The page marks them as such.
 - **Departures rows:** illustrative, with company names masked.
 - **Risk and legal wording:** needs compliance sign-off.

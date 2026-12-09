@@ -149,7 +149,7 @@ function clocks(root = document) {
   tick(); setInterval(tick, 15000);
 }
 
-/* ---------------- preloader: stairs curtain + DXB → GLOBAL flap ---------------- */
+/* ---------------- preloader: stairs curtain + LOCAL → GLOBAL flap ---------------- */
 function preloader() {
   const pl = $('.pl'); const html = document.documentElement;
   if (!pl) { html.classList.remove('loading'); return Promise.resolve(); }
@@ -193,16 +193,15 @@ let passN = 0;
 function passHTML() {
   const id = 'code' + (++passN);
   return `
-  <div class="pass-bar"></div>
   <div class="pass-body">
-    <div class="pass-top"><span>BOARDING PASS</span><span>FLIGHT TBC 001</span></div>
+    <div class="pass-top"><span>INVESTOR PASS</span><span>TEO ACCESS</span></div>
     <div class="pass-route">
       <div><b>GTX</b><small>Invited via</small></div>
       <div class="ln">${PLANE}</div>
       <div style="text-align:right"><b>TBC</b><small>TheBlock. Capital</small></div>
     </div>
     <div class="pre">
-      <h3>Boarding pass required.</h3>
+      <h3>Access code required.</h3>
       <p class="sub">Enter your referral code to continue.</p>
     </div>
     <form novalidate autocomplete="off">
@@ -211,26 +210,26 @@ function passHTML() {
         <input type="text" id="${id}" name="code" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="YOUR CODE" aria-describedby="${id}-e ${id}-h">
         <button class="btn btn-or" type="submit">Continue <span aria-hidden="true">→</span></button>
       </div>
-      <p class="err" id="${id}-e" role="alert">That code isn’t on the manifest. Check your GTX invitation and try again.</p>
-      <p class="hint" id="${id}-h">Your code is in your GTX invitation. No code? <a href="mailto:investors@the-block.com">Ask the crew</a>.</p>
+      <p class="err" id="${id}-e" role="alert">We couldn’t find that code. Check your GTX invitation and try again.</p>
+      <p class="hint" id="${id}-h">Your code is in your GTX invitation. No code? <a href="mailto:investors@the-block.com">Contact us</a>.</p>
     </form>
     <div class="ok" aria-live="polite">
-      <h3>Welcome aboard.</h3>
-      <p>Your seat on Flight TBC 001 is confirmed. What happens next:</p>
-      <ol><li>Check in: verify your identity (KYC). It takes a few minutes.</li><li>See the open offerings your code unlocks.</li><li>Choose your ticket and own real equity, recorded onchain.</li></ol>
+      <h3>Access granted.</h3>
+      <p>Your invitation is confirmed. What happens next:</p>
+      <ol><li>Verify your identity (KYC). It takes a few minutes.</li><li>See the open offerings your code unlocks.</li><li>Choose your allocation and own real equity, recorded onchain.</li></ol>
       <a class="btn btn-or" data-continue href="${CFG.teoUrl}">Continue to your offering ${ARROW.replace('<svg', '<svg width="18" height="18"')}</a>
     </div>
   </div>
   <div class="pass-perf"></div>
   <div class="pass-foot">
     <div class="pass-meta">
-      <div><small>PASSENGER</small><strong>Investor</strong></div>
-      <div><small>SEAT</small><strong>Reserved</strong></div>
+      <div><small>INVESTOR</small><strong>Invited</strong></div>
+      <div><small>ALLOCATION</small><strong>Reserved</strong></div>
       <div><small>STATUS</small><strong class="st" data-status>Locked</strong></div>
     </div>
     <div class="barcode" aria-hidden="true"></div>
   </div>
-  <div class="stamp" aria-hidden="true">BOARDED</div>`;
+  <div class="stamp" aria-hidden="true">UNLOCKED</div>`;
 }
 
 const gate = {
@@ -239,7 +238,7 @@ const gate = {
   setAll(state, code) {
     this.passes.forEach(p => {
       p.dataset.state = state;
-      $('[data-status]', p).textContent = { locked: 'Locked', checking: 'Checking…', error: 'Locked', boarded: 'Boarded' }[state];
+      $('[data-status]', p).textContent = { locked: 'Locked', checking: 'Checking…', error: 'Locked', boarded: 'Unlocked' }[state];
       if (code != null) $('input[name=code]', p).value = code;
       const c = $('[data-continue]', p); if (c) c.href = CFG.teoUrl + (this.code ? (CFG.teoUrl.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(this.code) : '');
     });
@@ -294,8 +293,9 @@ function modal() {
   m.innerHTML = `<div class="gx-bg" data-close></div>
     <div class="gx-d" role="dialog" aria-modal="true" aria-labelledby="gx-t" tabindex="-1">
       <div class="gx-grab" aria-hidden="true"><i></i></div>
-      <div class="gx-head"><span class="logo" id="gx-t"><i></i>TheBlock<b>.</b><em>Capital</em></span><button class="gx-x" data-close aria-label="Close">${CLOSE}</button></div>
-      <div data-pass data-cut="#0b0b0b"></div>
+      <h2 class="sr-only" id="gx-t">Enter your access code</h2>
+      <button class="gx-x" data-close aria-label="Close">${CLOSE}</button>
+      <div data-pass></div>
     </div>`;
   document.body.appendChild(m);
   gate.mount($('[data-pass]', m));
@@ -375,11 +375,11 @@ function chrome({ heroSel = '.hero', links = [] } = {}) {
   const pn = document.createElement('nav');
   pn.className = 'pn'; pn.setAttribute('aria-label', 'Sections');
   pn.innerHTML = `<div class="pn-bar"><a class="pn-logo" href="#top" aria-label="Back to top"><i></i></a>${links.map(([h, t]) => `<a class="pn-item" href="${h}"><span class="pn-face">${t}</span><span class="pn-alt" aria-hidden="true">${t}</span><span class="pn-fill"></span></a>`).join('')}</div>
-    <button class="pn-cta" data-board>${PLANE} Board now</button>`;
+    <button class="pn-cta" data-board>Invest now ${ARROW.replace('<svg', '<svg width="16" height="16"')}</button>`;
   document.body.appendChild(pn);
   const fp = document.createElement('div');
   fp.className = 'fprog'; fp.setAttribute('aria-hidden', 'true');
-  fp.innerHTML = `<span>DXB</span><span class="trk"><span class="done"></span><span class="pl">${PLANE}</span></span><span>GLOBAL</span>`;
+  fp.innerHTML = `<span>LOCAL</span><span class="trk"><span class="done"></span><span class="pl">${PLANE}</span></span><span>GLOBAL</span>`;
   document.body.appendChild(fp);
   const hero = $(heroSel);
   const items = $$('.pn-item', pn), targets = items.map(a => $(a.getAttribute('href')));
