@@ -11,12 +11,13 @@ const OUT = '/tmp/claude-0/s/019280038248/scratchpad/r2/';
     await p.evaluate(() => scrollTo(0, innerHeight * .55)); await p.waitForTimeout(700); await shot('01herofade');
     const idea = await p.evaluate(() => { const e = document.querySelector('#idea'); return [e.offsetTop, e.offsetHeight]; });
     for (const f of [.1, .45, .7, .95]) { await p.evaluate(([t, h, f]) => scrollTo(0, t + (h - innerHeight) * f), [...idea, f]); await p.waitForTimeout(900); await shot('02idea-' + f); }
-    const bx = await p.evaluate(() => { const r = document.querySelector('.wmap').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    const bx = await p.evaluate(() => { const a = document.querySelector('.wmap').getBoundingClientRect(), f = document.querySelector('.wm-frame').getBoundingClientRect(); const l = Math.max(a.left, f.left), t = Math.max(a.top, f.top), r = Math.min(a.right, f.right), btm = Math.min(a.bottom, f.bottom); return [l, t, r - l, btm - t]; });
     await p.mouse.click(bx[0] + bx[2] * .33, bx[1] + bx[3] * .68); await p.waitForTimeout(900); await shot('02idea-click1');
     await p.mouse.click(bx[0] + bx[2] * .56, bx[1] + bx[3] * .33); await p.waitForTimeout(900); await shot('02idea-click2');
     console.log(tag, 'tip', await p.evaluate(() => document.querySelector('.wm-tip').textContent));
     await p.evaluate(() => scrollTo(0, document.getElementById('facts').offsetTop - innerHeight * .1)); await p.waitForTimeout(900); await shot('04facts-mid');
-    for (const id of ['stake', 'offerings', 'services', 'facts', 'protection', 'access', 'arrivals']) {
+    for (const f of [.4, .8, 1.0]) { await p.evaluate(f => scrollTo(0, innerHeight * f), f); await p.waitForTimeout(700); await shot('01gap-' + f); }
+    for (const id of ['stake', 'journey', 'offerings', 'services', 'facts', 'protection', 'access', 'arrivals']) {
       await p.evaluate(id => { const e = document.getElementById(id); scrollTo(0, e.offsetTop + (id === 'stake' ? e.offsetHeight - innerHeight : 0) + (id === 'facts' ? innerHeight * .1 : 0)); }, id);
       await p.waitForTimeout(1400); await shot('03' + id);
     }
