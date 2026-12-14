@@ -542,6 +542,14 @@ html.loading .hero *{animation-play-state:paused!important}
   .hs-copy h1{font-size:clamp(46px,13.5vw,60px)}
   .hs-copy p{font-size:16px}
 }
+/* phones: more air in the hero; the buttons sit lower, clear of the paragraph */
+@media (max-width:809.98px){
+  .hero-sky{height:max(100svh,880px)}
+  .hs-copy{top:104px;gap:20px}
+  .hs-copy h1 .h1-sub{margin-top:.7em}
+  .hs-copy p{line-height:1.6;margin-top:4px}
+  .hs-copy .cta{margin-top:30px;gap:12px}
+}
 
 /* V2 · four scrolls — no pinning; motion on enter, auto-advance, hand-offs between screens */
 .or{color:var(--orange)}
