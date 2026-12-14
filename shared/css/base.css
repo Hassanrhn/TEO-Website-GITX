@@ -1,5 +1,5 @@
 /* =====================================================================
-   TheBlock. Capital — TEO investor landing · shared design system
+   TheBlock. — TEO investor landing · shared design system
    Tokens, motion and components follow TheOrangeCard-Business (TOC):
    Geist 300 headlines · JetBrains Mono labels · ink / white / #FF6F00
    ===================================================================== */
@@ -43,7 +43,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2.5px solid v
 .lead{font:400 17px/1.5 var(--sans);color:var(--grey-600);max-width:44ch}
 .dark .lead{color:rgba(255,255,255,.66)}
 
-/* ---------- logo (TheBlock. Capital) ---------- */
+/* ---------- logo (TheBlock.) ---------- */
 .logo{display:inline-flex;align-items:center;gap:0;text-decoration:none;color:#fff;font:500 18px/1 var(--sans);letter-spacing:-.02em;white-space:nowrap}
 .logo i{position:relative;margin-right:9px;width:16px;height:16px;background:var(--orange);flex:none}
 /* TheBlock mark: orange square with a white square inset bottom-right */
@@ -322,7 +322,7 @@ html.loading .hero *{animation-play-state:paused!important}
   .pn.on{transform:none}
   .pn-bar .pn-item{display:none}
   .pn-bar{padding-right:14px}
-  .pn-bar::after{content:"TheBlock. Capital";font:500 14px/1 var(--sans);color:#fff}
+  .pn-bar::after{content:"TheBlock.";font:500 14px/1 var(--sans);color:#fff}
   .pn-cta{flex:1;justify-content:center}
   .fprog{top:10px}
   .fprog .trk{width:42vw}
@@ -457,3 +457,57 @@ html.loading .hero *{animation-play-state:paused!important}
   .aclock .face{width:48px;height:48px}
   .aclock .face i.h{height:12px}.aclock .face i.m{height:18px}.aclock .face i.s{height:20px}
 }
+
+/* ---------------- form pop-ups (request a referral code, data room NDA) ---------------- */
+.gx-fm .gx-d{width:min(600px,100%)}
+.fm{position:relative;border-radius:22px;background:#fff;color:var(--ink);padding:26px 28px 28px;box-shadow:0 50px 100px -30px rgba(0,0,0,.55)}
+.fm-top{display:flex;justify-content:space-between;gap:12px;font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--grey-600)}
+.fm h3{margin:18px 0 6px;font:400 28px/1.1 var(--sans);letter-spacing:-.03em}
+.fm .sub,.fm-ok p{font:400 15px/1.45 var(--sans);color:var(--grey-600)}
+.fm-form{display:grid;gap:16px}
+.fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fm-f{display:grid;gap:6px;font:500 13px/1.2 var(--sans)}
+.fm-w{grid-column:1/-1}
+.fm-f input,.fm-f select,.fm-f textarea{width:100%;min-width:0;font:400 15px/1.3 var(--sans);color:var(--ink);background:var(--grey-100);border:1px solid transparent;border-radius:12px;padding:12px 14px;outline:none;transition:border-color .2s ease,background-color .2s ease;-webkit-appearance:none;appearance:none}
+.fm-f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:38px}
+.fm-f textarea{resize:vertical;min-height:84px}
+.fm-f input:focus,.fm-f select:focus,.fm-f textarea:focus{border-color:var(--orange-600);background-color:#fff}
+.fm-f.bad input,.fm-f.bad select{border-color:#B3261E;background-color:#FBE6E4}
+.fm-sign{font-family:var(--mono)!important;letter-spacing:.04em}
+.fm-tick{display:flex;align-items:flex-start;gap:10px;font:400 13px/1.45 var(--sans);color:var(--grey-600);cursor:pointer}
+.fm-tick input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--orange-600)}
+.fm-tick.bad span{color:#B3261E}
+.fm-form .btn{justify-self:start}
+.fm-form .btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.fm-nda{max-height:220px;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;border-radius:14px;background:var(--grey-100);font:400 13px/1.55 var(--sans);color:#3b3b40;outline:none;box-shadow:inset 0 -24px 20px -20px rgba(0,0,0,.12)}
+.fm-nda:focus-visible{box-shadow:inset 0 0 0 1px var(--orange-600)}
+.fm-nda h4{margin:14px 0 4px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.fm-nda p{margin:0}
+.fm-draft{padding:8px 10px;border-radius:8px;background:#fff;font-size:12px;color:var(--orange-600)}
+.fm-end{margin-top:14px!important;font:400 11px/1 var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-600)}
+.fm-scroll{margin-top:-8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-600)}
+.fm-scroll.ok{color:var(--orange-600)}
+.fm-ok{display:none}
+.fm.done .fm-form{display:none}
+.fm.done .fm-ok{display:grid;gap:12px;justify-items:start;animation:fmIn .45s var(--ease)}
+@keyframes fmIn{from{opacity:0;transform:translateY(8px)}}
+.fm-tickmark{display:grid;place-items:center;width:44px;height:44px;margin-top:18px;border-radius:50%;background:var(--orange);color:#141414}
+.fm-tickmark svg{width:22px;height:22px}
+.fm-ok h3{margin:4px 0 0}
+.fm-folders{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:8px;width:100%}
+.fm-folders li{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;background:var(--grey-100)}
+.fm-folders i{flex:none;width:22px;height:22px;color:var(--orange-600)}
+.fm-folders i svg{width:22px;height:22px}
+.fm-folders b{display:block;font:500 14px/1.3 var(--sans)}
+.fm-folders small{display:block;margin-top:2px;font:400 13px/1.4 var(--sans);color:var(--grey-600)}
+@media (max-width:809.98px){
+  .gx-fm .gx-d{width:100%}
+  .fm{border-radius:0;box-shadow:none;padding:6px 20px 28px}
+  .fm-top span:last-child{visibility:hidden}
+  .fm-grid{grid-template-columns:minmax(0,1fr)}
+  .fm-form .btn,.fm-ok .btn{justify-self:stretch;justify-content:center}
+  .fm-nda{max-height:200px}
+}
+
+/* two-tone headings: words split by the reveal (.u) keep the heading colour; only the authored <span> part is muted */
+.h2.h2>span.u{color:inherit;font-weight:inherit}

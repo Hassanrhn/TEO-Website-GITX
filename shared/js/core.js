@@ -1,5 +1,5 @@
 /* =====================================================================
-   TheBlock. Capital — TEO investor landing · shared runtime
+   TheBlock. — TEO investor landing · shared runtime
    Used by both scenarios (v1 full journey, v2 four-scroll).
    ===================================================================== */
 (function () {
@@ -221,42 +221,42 @@ function passHTML() {
   const id = 'code' + (++passN);
   return `
   <div class="pass-body">
-    <div class="pass-top"><span>INVESTOR PASS</span><span>TEO ACCESS</span></div>
+    <div class="pass-top"><span>INVESTOR PASS</span><span>EARLY ACCESS</span></div>
     <div class="pass-route">
-      <div><b>GTX</b><small>Invited via</small></div>
+      <div><b>FIN</b><small>Investment Network</small></div>
       <div class="ln">${PLANE}</div>
-      <div style="text-align:right"><b>TBC</b><small>TheBlock. Capital</small></div>
+      <div style="text-align:right"><b>TEO</b><small>TheBlock.</small></div>
     </div>
     <div class="pre">
-      <h3>Access code required.</h3>
-      <p class="sub">Enter your referral code to continue.</p>
+      <h3>Your referral code, please.</h3>
+      <p class="sub">You’ll find it in your invitation from the Founder’s Investment Network.</p>
     </div>
     <form novalidate autocomplete="off">
       <label for="${id}">Referral code</label>
       <div class="inrow">
-        <input type="text" id="${id}" name="code" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="YOUR CODE" aria-describedby="${id}-e ${id}-h">
+        <input type="text" id="${id}" name="code" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="ENTER CODE" aria-describedby="${id}-e ${id}-h">
         <button class="btn btn-or" type="submit">Continue <span aria-hidden="true">→</span></button>
       </div>
-      <p class="err" id="${id}-e" role="alert">We couldn’t find that code. Check your GTX invitation and try again.</p>
-      <p class="hint" id="${id}-h">Your code is in your GTX invitation. No code? <a href="mailto:investors@the-block.com">Contact us</a>.</p>
+      <p class="err" id="${id}-e" role="alert">We couldn’t find that code. Check your invitation and try again.</p>
+      <p class="hint" id="${id}-h">Your code is in your invitation. No code? <a href="#request" data-open="request">Request one</a>.</p>
     </form>
     <div class="ok" aria-live="polite">
-      <h3>Access granted.</h3>
-      <p>Your invitation is confirmed. What happens next:</p>
-      <ol><li>Verify your identity (KYC). It takes a few minutes.</li><li>See the open offerings your code unlocks.</li><li>Choose your allocation and own real equity, recorded onchain.</li></ol>
-      <a class="btn btn-or" data-continue href="${CFG.teoUrl}">Continue to your offering ${ARROW.replace('<svg', '<svg width="18" height="18"')}</a>
+      <h3>You’re in.</h3>
+      <p>Your place in the Founder’s Investment Network is confirmed. Five steps to go:</p>
+      <ol><li>Choose your allocation: USD 5,000, 10,000, 25,000, 50,000, 100,000 or more.</li><li>Verify your identity (KYC). It takes a few minutes.</li><li>Sign your investment documents.</li><li>Pay by bank transfer, card or crypto.</li><li>Once your payment clears, receive your share registration agreement.</li></ol>
+      <a class="btn btn-or" data-continue href="${CFG.teoUrl}">Continue to your allocation ${ARROW.replace('<svg', '<svg width="18" height="18"')}</a>
     </div>
   </div>
   <div class="pass-perf"></div>
   <div class="pass-foot">
     <div class="pass-meta">
-      <div><small>INVESTOR</small><strong>Invited</strong></div>
-      <div><small>ALLOCATION</small><strong>Reserved</strong></div>
+      <div><small>NETWORK</small><strong>Founder’s</strong></div>
+      <div><small>ENTRY</small><strong>Pre-TEO</strong></div>
       <div><small>STATUS</small><strong class="st" data-status>Locked</strong></div>
     </div>
     <div class="barcode" aria-hidden="true"></div>
   </div>
-  <div class="stamp" aria-hidden="true">UNLOCKED</div>`;
+  <div class="stamp" aria-hidden="true">CONFIRMED</div>`;
 }
 
 const gate = {
@@ -320,7 +320,7 @@ function modal() {
   m.innerHTML = `<div class="gx-bg"></div><div class="gx-sc" data-close>
     <div class="gx-d" role="dialog" aria-modal="true" aria-labelledby="gx-t" tabindex="-1">
       <div class="gx-grab" aria-hidden="true"><i></i></div>
-      <h2 class="sr-only" id="gx-t">Enter your access code</h2>
+      <h2 class="sr-only" id="gx-t">Enter your referral code</h2>
       <button class="gx-x" data-close aria-label="Close">${CLOSE}</button>
       <div data-pass></div>
     </div></div>`;
@@ -352,9 +352,144 @@ function modal() {
   grab.addEventListener('pointermove', e => { if (y0 == null) return; m.style.setProperty('--drag', Math.max(0, e.clientY - y0) + 'px'); });
   const up = e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; m.classList.remove('dragging'); if (dy > 110) close(); else m.style.removeProperty('--drag'); };
   grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up);
-  document.addEventListener('click', e => { const b = e.target.closest('[data-board]'); if (b) { e.preventDefault(); open(); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-board]'); if (b) { e.preventDefault(); closeSheets(); open(); } });
   if (location.hash === '#board') setTimeout(open, 600);
   return { open, close };
+}
+
+/* ---------------- form pop-ups: request a referral code, data room NDA ----------------
+   Same shell as the gate pop-up (.gx). Opened by any [data-open="request"|"nda"]; opening one closes the others.
+   Demo only: nothing is sent anywhere. Wire submit() to the CRM / e-signature service before launch. */
+const SHEETS = {};
+const closeSheets = () => { Object.values(SHEETS).forEach(s => s.close(true)); const g = $('#board'); if (g && g.classList.contains('open')) $('.gx-x', g).click(); };
+const field = (n, label, type = 'text', extra = '') => `<label class="fm-f"><span>${label}</span><input type="${type}" name="${n}" ${extra}></label>`;
+const ALLOC = ['USD 5,000', 'USD 10,000', 'USD 25,000', 'USD 50,000', 'USD 100,000', 'More than USD 100,000'];
+const DATAROOM = [['Company', 'Business plan · Investor deck · FAQ'], ['Financials', 'Financial model · FY2025 audited accounts · 2026 management accounts'], ['Pipeline', 'Signed mandates'], ['Legal &amp; regulatory', 'Group structure · Regulatory documents · Licence status'], ['Corporate', 'Cap table · Disclosures']];
+const FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+/* PLACEHOLDER: legal to supply the final NDA wording; the scroll-to-sign behaviour works with any length. */
+const NDA_TEXT = `<p class="fm-draft">Draft placeholder. Final NDA wording to be supplied by TheBlock. legal.</p>
+  <h4>1. Purpose</h4><p>The Block Group (“TheBlock.”) will share confidential information with you so that you can evaluate a possible investment in the Founder’s Investment Network round (the “Purpose”).</p>
+  <h4>2. Confidential information</h4><p>Confidential information means every document, file and figure made available in the data room, including the business plan, financial model, audited and management accounts, signed mandates, cap table and regulatory documents, and any notes or copies you make from them.</p>
+  <h4>3. Your obligations</h4><p>You will keep the confidential information secret, use it only for the Purpose, and not share it with anyone except your professional advisers who need it for the Purpose and are bound by equal duties of confidentiality.</p>
+  <h4>4. Exceptions</h4><p>These obligations do not apply to information that is or becomes public through no fault of yours, that you already lawfully held, or that you must disclose by law or regulation, in which case you will tell TheBlock. first where allowed.</p>
+  <h4>5. Watermarking and records</h4><p>Files are watermarked with your name and access is logged. You will not remove watermarks or try to identify other investors from the materials.</p>
+  <h4>6. Return and deletion</h4><p>On request, or if you decide not to invest, you will delete or return the confidential information and any copies.</p>
+  <h4>7. No offer</h4><p>Nothing in the data room is an offer of securities. Any investment is made only on the basis of the signed investment documents.</p>
+  <h4>8. Term and law</h4><p>These obligations last for two years from the date you sign. This agreement is governed by the laws of the Abu Dhabi Global Market.</p>
+  <p class="fm-end">End of agreement.</p>`;
+
+function sheet(key, label, html, init) {
+  const m = document.createElement('div');
+  m.className = 'gx gx-fm'; m.id = key;
+  m.innerHTML = `<div class="gx-bg"></div><div class="gx-sc" data-close>
+    <div class="gx-d" role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1">
+      <div class="gx-grab" aria-hidden="true"><i></i></div>
+      <button class="gx-x" data-close aria-label="Close">${CLOSE}</button>
+      <div class="fm">${html}</div>
+    </div></div>`;
+  document.body.appendChild(m);
+  const d = $('.gx-d', m); let lastFocus = null;
+  const open = () => {
+    if (m.classList.contains('open')) return;
+    lastFocus = document.activeElement;
+    m.classList.add('open'); document.documentElement.classList.add('lock');
+    setTimeout(() => { const f = $('input:not([type=checkbox]),.btn', m); if (f) f.focus({ preventScroll: true }); }, 350);
+  };
+  const close = quiet => {
+    if (!m.classList.contains('open')) return;
+    m.classList.remove('open'); m.style.removeProperty('--drag');
+    if (!quiet) { document.documentElement.classList.remove('lock'); if (lastFocus) lastFocus.focus({ preventScroll: true }); }
+  };
+  m.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c && (c !== $('.gx-sc', m) || e.target === c)) close(); });
+  addEventListener('keydown', e => {
+    if (!m.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { const f = $$('a[href],button:not([disabled]),input,select,textarea,[tabindex="0"]', d).filter(x => x.offsetParent); const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+  const grab = $('.gx-grab', m); let y0 = null;
+  grab.addEventListener('pointerdown', e => { y0 = e.clientY; m.classList.add('dragging'); grab.setPointerCapture(e.pointerId); });
+  grab.addEventListener('pointermove', e => { if (y0 == null) return; m.style.setProperty('--drag', Math.max(0, e.clientY - y0) + 'px'); });
+  const up = e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; m.classList.remove('dragging'); if (dy > 110) close(); else m.style.removeProperty('--drag'); };
+  grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up);
+  init(m);
+  SHEETS[key] = { open, close, el: m };
+}
+
+/* mark empty required fields; returns true when the form is complete */
+function check(form) {
+  let ok = true;
+  $$('[required]', form).forEach(el => {
+    const bad = el.type === 'checkbox' ? !el.checked : el.type === 'email' ? !/^\S+@\S+\.\S+$/.test(el.value.trim()) : !el.value.trim();
+    (el.closest('.fm-f,.fm-tick') || el).classList.toggle('bad', bad);
+    if (bad && ok) { el.focus(); ok = false; }
+  });
+  return ok;
+}
+
+function forms() {
+  sheet('request', 'Request a referral code', `
+    <div class="fm-top"><span>INVESTOR PASS</span><span>REFERRAL CODE</span></div>
+    <form class="fm-form" novalidate>
+      <div class="fm-pre"><h3>Request a referral code.</h3><p class="sub">Tell us a little about yourself and the team will be in touch.</p></div>
+      <div class="fm-grid">
+        ${field('name', 'Full name', 'text', 'autocomplete="name" required')}
+        ${field('email', 'Email', 'email', 'autocomplete="email" required')}
+        ${field('mobile', 'Mobile, with country code', 'tel', 'autocomplete="tel" placeholder="+971 50 000 0000" required')}
+        ${field('country', 'Country of residence', 'text', 'autocomplete="country-name" required')}
+        <label class="fm-f"><span>Allocation of interest</span><select name="alloc" required><option value="">Select</option>${ALLOC.map(a => `<option>${a}</option>`).join('')}</select></label>
+        ${field('source', 'How did you hear about us?', 'text', 'required')}
+        <label class="fm-f fm-w"><span>Message (optional)</span><textarea name="msg" rows="3"></textarea></label>
+      </div>
+      <label class="fm-tick"><input type="checkbox" name="consent" required><span>I agree that TheBlock. may contact me about this round and process my details under its Privacy Policy.</span></label>
+      <button class="btn btn-or" type="submit">Send request <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="fm-ok" aria-live="polite"><span class="fm-tickmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Request received.</h3><p>Thank you, the team will be in touch shortly.</p><button class="btn btn-jet" data-close>Close</button></div>`,
+  m => {
+    const f = $('form', m);
+    f.addEventListener('input', e => { const w = e.target.closest('.fm-f,.fm-tick'); if (w) w.classList.remove('bad'); });
+    f.addEventListener('submit', e => { e.preventDefault(); if (!check(f)) return; m.querySelector('.fm').classList.add('done'); setTimeout(() => $('.fm-ok .btn', m).focus({ preventScroll: true }), 50); });
+  });
+
+  sheet('nda', 'Data room NDA', `
+    <div class="fm-top"><span>DATA ROOM · NDA</span><span>CONFIDENTIAL</span></div>
+    <form class="fm-form" novalidate>
+      <div class="fm-pre"><h3>Confidentiality agreement.</h3><p class="sub">Before you access the data room, please read and accept our non-disclosure agreement.</p></div>
+      <div class="fm-nda" tabindex="0" role="document" aria-label="Non-disclosure agreement" data-native-scroll>${NDA_TEXT}</div>
+      <p class="fm-scroll mono" aria-live="polite">Scroll to the end of the agreement to sign</p>
+      <div class="fm-grid">
+        ${field('name', 'Full name', 'text', 'autocomplete="name" required')}
+        ${field('company', 'Company (optional)', 'text', 'autocomplete="organization"')}
+        ${field('email', 'Email', 'email', 'autocomplete="email" required')}
+        ${field('sign', 'Type your name to sign', 'text', 'required class="fm-sign"')}
+      </div>
+      <label class="fm-tick"><input type="checkbox" name="agree" required><span>I have read and agree to the Non-Disclosure Agreement, and I will keep the materials confidential.</span></label>
+      <button class="btn btn-or" type="submit" disabled>Sign and continue <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="fm-ok fm-room" aria-live="polite">
+      <span class="fm-tickmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      <h3>Data room unlocked.</h3>
+      <p>A signed copy of the NDA is on its way to your email. Files are watermarked with your name and are for your use only.</p>
+      <ul class="fm-folders">${DATAROOM.map(([h, p]) => `<li><i>${FOLDER}</i><span><b>${h}</b><small>${p}</small></span></li>`).join('')}</ul>
+      <a class="btn btn-or" href="mailto:investors@the-block.com?subject=Data%20room%20download">Download all <span aria-hidden="true">→</span></a>
+    </div>`,
+  m => {
+    const f = $('form', m), box = $('.fm-nda', m), btn = $('button[type=submit]', f), cue = $('.fm-scroll', m);
+    const read = () => { if (box.scrollTop + box.clientHeight >= box.scrollHeight - 8) { btn.disabled = false; cue.textContent = 'Agreement read. You can sign now.'; cue.classList.add('ok'); box.removeEventListener('scroll', read); } };
+    box.addEventListener('scroll', read, { passive: true });
+    f.addEventListener('input', e => { const w = e.target.closest('.fm-f,.fm-tick'); if (w) w.classList.remove('bad'); });
+    f.addEventListener('submit', e => {
+      e.preventDefault(); if (btn.disabled || !check(f)) return;
+      const n = $('[name=name]', f), s = $('[name=sign]', f);
+      if (s.value.trim().toLowerCase() !== n.value.trim().toLowerCase()) { s.closest('.fm-f').classList.add('bad'); s.focus(); return; }
+      m.querySelector('.fm').classList.add('done');
+      const fr = $('.fm-ok .btn', m); setTimeout(() => fr.focus({ preventScroll: true }), 50);
+    });
+  });
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]'); if (!b || !SHEETS[b.dataset.open]) return;
+    e.preventDefault(); closeSheets(); SHEETS[b.dataset.open].open();
+  });
 }
 
 /* ---------------- drawers ---------------- */
@@ -406,7 +541,7 @@ function chrome({ heroSel = '.hero', links = [] } = {}) {
   document.body.appendChild(pn);
   const fp = document.createElement('div');
   fp.className = 'fprog'; fp.setAttribute('aria-hidden', 'true');
-  fp.innerHTML = `<span>LOCAL</span><span class="trk"><span class="done"></span><span class="pl">${PLANE}</span></span><span>GLOBAL</span>`;
+  fp.innerHTML = `<span>FIN</span><span class="trk"><span class="done"></span><span class="pl">${PLANE}</span></span><span>TEO</span>`;
   document.body.appendChild(fp);
   const hero = $(heroSel);
   const items = $$('.pn-item', pn), targets = items.map(a => $(a.getAttribute('href')));
@@ -489,6 +624,7 @@ function boot(opts = {}) {
   smoothScroll();
   $$('[data-pass]').forEach(el => gate.mount(el));
   const M = modal();
+  forms();
   drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks(); cursor();
   chrome(opts);
   $$('canvas.stars').forEach(cv => new Starfield(cv, cv.dataset.pal));

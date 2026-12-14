@@ -1,26 +1,12 @@
-/* V1 · full journey: scroll-linked scenes (hero, idea orbit, investor pass, facts, protection) */
+/* V1 · full journey: scroll-linked scenes (hero, investor pass, facts, protection) */
 import { buildBoard, buildPartners, words } from '../shared/js/content.js';
-import { mountMap, mountGlobe } from '../shared/js/worldmap.js';
 
 const { $, $$, clamp01, REDUCED, PHONE, pinProgress, passProgress } = window.TEO;
 
-buildBoard($('.board'), undefined, { clock: $('.dep-clock') });
+buildBoard($('.board'));
 buildPartners($$('#services .mq'));
 
-const pitchA = words($('.pitch.a')), pitchB = words($('.pitch.b')), sfWords = words($('.sf-para'));
-
-/* ---------- the idea: a dotted world map; routes from Dubai reach investor cities ---------- */
-const CITIES = [
-  ['London', 'LON', [-0.13, 51.5]], ['Riyadh', 'RUH', [46.7, 24.7]], ['Mumbai', 'BOM', [72.88, 19.07], 1],
-  ['Singapore', 'SIN', [103.8, 1.35]], ['New York', 'NYC', [-74, 40.7], 1], ['Vienna', 'VIE', [16.37, 48.2]],
-  ['Hong Kong', 'HKG', [114.17, 22.3]], ['Toronto', 'YYZ', [-79.38, 43.65]], ['São Paulo', 'GRU', [-46.63, -23.55]],
-  ['Tokyo', 'TYO', [139.7, 35.68]], ['Johannesburg', 'JNB', [28.05, -26.2], 1], ['Sydney', 'SYD', [151.2, -33.87]]
-];
-const hubLabel = $('.orb-core').cloneNode(true); hubLabel.classList.add('og');
-const map = mountMap($('.wmap'), { hub: { ll: [55.27, 25.2], el: $('.orb-core') }, cities: CITIES });
-// phones: the same routes on a spinning dotted globe
-const globe = mountGlobe($('.wglobe'), { hub: [55.27, 25.2], cities: CITIES, label: hubLabel });
-const orbN = $('[data-orbn]');
+const sfWords = words($('.sf-para'));
 
 /* place an element along an SVG path inside a scaled <svg> */
 function along(svg, path, el, p) {
@@ -34,14 +20,14 @@ function along(svg, path, el, p) {
 const typed = $$('.tk-pass [data-type]').map(el => ({ el, txt: el.dataset.type }));
 typed.forEach(t => (t.el.textContent = ''));
 
-window.TEO.boot({ heroSel: '#top', links: [['#idea', 'The idea'], ['#stake', 'Your stake'], ['#offerings', 'Offerings'], ['#services', 'Services'], ['#protection', 'Protection']] });
+window.TEO.boot({ heroSel: '#top', links: [['#traction', 'Traction'], ['#stake', 'Your stake'], ['#valuation', 'Valuation'], ['#services', 'What we do'], ['#protection', 'Protection']] });
 window.TEO.skyHero($('#top'));
 window.TEO.aclocks();
 
 /* ---------- scroll scenes ---------- */
-const idea = $('#idea'), ticket = $('#stake'), safety = $('#protection'), dep = $('#offerings'), facts = $('#facts'), gate = $('#access');
+const ticket = $('#stake'), safety = $('#protection'), dep = $('#valuation'), facts = $('#facts'), gate = $('#access');
 const faGhost = $('.fa-chartbg'), faSvg = $('.fa-chart'), faLine = $('.fa-line'), faDot = $('.fa-dot');
-const tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
+const tk3d = $('.tk-3d'), tkPass = $('.tk-pass'), tkLn = $('.tk-ln');
 
 /* eased values: scroll sets the target, each frame glides toward it (soft, frame-rate independent) */
 const S = {}, T = {}; let lastT = 0, settling = false;
@@ -56,23 +42,6 @@ function step(now) {
 const settle = () => { if (!settling) { settling = true; requestAnimationFrame(step); } };
 
 function render() {
-  // hand-off from the hero: the idea headline rises out of blur as the hero veils over
-  // (phones skip the hand-off blur so nothing between the two sections reads as empty)
-  const en = REDUCED || PHONE() ? 1 : clamp01(1.15 - idea.getBoundingClientRect().top / innerHeight);
-  idea.style.setProperty('--en', en.toFixed(3));
-
-  // 02 idea: line A greys in, the company unlocks, line B greys in while routes reach investor cities
-  const pi = REDUCED ? 1 : pinProgress(idea);
-  const a = clamp01(pi / .3), b = clamp01((pi - .4) / .3);
-  pitchA.forEach((w, i) => w.classList.toggle('on', a > i / pitchA.length));
-  pitchB.forEach((w, i) => w.classList.toggle('on', b > i / pitchB.length));
-  idea.classList.toggle('swap', pi > .36);
-  idea.classList.toggle('open', pi > .36);
-  const join = ease('join', REDUCED ? 1 : clamp01((pi - .38) / .5));
-  idea.style.setProperty('--op', join.toFixed(3));
-  orbN.textContent = map.setProgress(join);
-  globe.setProgress(join);
-
   // 03 your stake: pass straightens, fields type in, stub tears off
   const pt = REDUCED ? 1 : pinProgress(ticket);
   ticket.style.setProperty('--tp', pt.toFixed(4));
@@ -86,10 +55,11 @@ function render() {
     typed.forEach(t => { const n = Math.max(0, Math.min(t.txt.length, chars)); chars -= t.txt.length; t.el.textContent = t.txt.slice(0, n); if (n > 0 && n < t.txt.length) active = t.el; t.el.classList.remove('typing'); });
     if (active) active.classList.add('typing');
     tkLn.style.setProperty('--fly', clamp01((pt - .1) / .7).toFixed(3));
-    tkPass.style.setProperty('--tear', clamp01((pt - .8) / .16).toFixed(3));
+    // set on the wrapper so the pass and its floor shadow share it (the stub and its share of the shadow fade out together)
+    tk3d.style.setProperty('--tear', clamp01((pt - .8) / .16).toFixed(3));
   } else if (!typed[0].el.textContent) typed.forEach(t => (t.el.textContent = t.txt));
 
-  // parallax on the photographic sections; in "Equity" a growth line draws left to right and fills the word
+  // parallax on the photographic sections; in key facts a growth line draws left to right and fills the word
   dep.style.setProperty('--dp', ease('dp', passProgress(dep)).toFixed(4));
   const fk = ease('fk', REDUCED ? 1 : clamp01((passProgress(facts) - .12) / .5));
   faGhost.style.setProperty('--fk', fk.toFixed(4));
