@@ -625,7 +625,7 @@ function boot(opts = {}) {
   $$('[data-pass]').forEach(el => gate.mount(el));
   const M = modal();
   forms();
-  drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks(); cursor();
+  drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks();
   chrome(opts);
   $$('canvas.stars').forEach(cv => new Starfield(cv, cv.dataset.pal));
   const pre = sessionStorage.getItem('teo-code');

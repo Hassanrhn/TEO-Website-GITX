@@ -179,7 +179,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pass form{margin-top:18px;display:grid;gap:10px}
 .pass label{font:500 13px/1.2 var(--sans)}
 .pass .inrow{display:flex;gap:10px}
-.pass input[type=text]{flex:1;min-width:0;font:500 18px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--grey-100);border:1px solid transparent;border-radius:14px;padding:15px 16px;outline:none;transition:border-color .2s ease,background-color .2s ease}
+.pass input[type=text]{flex:1;min-width:0;font:500 18px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--grey-100);border:1px solid transparent;border-radius:999px;padding:15px 22px;outline:none;transition:border-color .2s ease,background-color .2s ease}
 .pass input[type=text]::placeholder{color:#a5a5a5;letter-spacing:.08em}
 .pass input[type=text]:focus{border-color:var(--orange-600);background:#fff}
 .pass .err{display:none;font:400 13px/1.3 var(--sans);color:#B3261E}
@@ -482,14 +482,14 @@ html.loading .hero *{animation-play-state:paused!important}
 .fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fm-f{display:grid;gap:6px;font:500 13px/1.2 var(--sans)}
 .fm-w{grid-column:1/-1}
-.fm-f input,.fm-f select,.fm-f textarea{width:100%;min-width:0;font:400 15px/1.3 var(--sans);color:var(--ink);background:var(--grey-100);border:1px solid transparent;border-radius:12px;padding:12px 14px;outline:none;transition:border-color .2s ease,background-color .2s ease;-webkit-appearance:none;appearance:none}
-.fm-f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:38px}
-.fm-f textarea{resize:vertical;min-height:84px}
+.fm-f input,.fm-f select,.fm-f textarea{width:100%;min-width:0;font:400 15px/1.3 var(--sans);color:var(--ink);background:var(--grey-100);border:1px solid transparent;border-radius:999px;padding:13px 20px;outline:none;transition:border-color .2s ease,background-color .2s ease;-webkit-appearance:none;appearance:none}
+.fm-f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:16px;padding-right:44px}
+.fm-f textarea{resize:vertical;min-height:84px;border-radius:22px}
 .fm-f input:focus,.fm-f select:focus,.fm-f textarea:focus{border-color:var(--orange-600);background-color:#fff}
 .fm-f.bad input,.fm-f.bad select{border-color:#B3261E;background-color:#FBE6E4}
 .fm-sign{font-family:var(--mono)!important;letter-spacing:.04em}
 .fm-tick{display:flex;align-items:flex-start;gap:10px;font:400 13px/1.45 var(--sans);color:var(--grey-600);cursor:pointer}
-.fm-tick input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--orange-600)}
+.fm-tick input{border-radius:5px;flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--orange-600)}
 .fm-tick.bad span{color:#B3261E}
 .fm-form .btn{justify-self:start}
 .fm-form .btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
@@ -525,6 +525,12 @@ html.loading .hero *{animation-play-state:paused!important}
 
 /* two-tone headings: words split by the reveal (.u) keep the heading colour; only the authored <span> part is muted */
 .h2.h2>span.u{color:inherit;font-weight:inherit}
+/* tablet: the floating menu keeps every label on one line */
+.pn-item,.pn-cta{white-space:nowrap}
+@media (min-width:810px) and (max-width:1099.98px){
+  .pn-item{padding:0 11px;font-size:13px}
+  .pn-cta{padding:0 16px;font-size:13px}
+}
 
 /* V2 · four scrolls — no pinning; motion on enter, auto-advance, hand-offs between screens */
 .or{color:var(--orange)}
@@ -1515,7 +1521,7 @@ function boot(opts = {}) {
   $$('[data-pass]').forEach(el => gate.mount(el));
   const M = modal();
   forms();
-  drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks(); cursor();
+  drawers(); faqs(); reveals(); flapOnView(); countUps(); clocks();
   chrome(opts);
   $$('canvas.stars').forEach(cv => new Starfield(cv, cv.dataset.pal));
   const pre = sessionStorage.getItem('teo-code');
