@@ -1260,7 +1260,7 @@ const SHEETS = {};
 const closeSheets = () => { Object.values(SHEETS).forEach(s => s.close(true)); const g = $('#board'); if (g && g.classList.contains('open')) $('.gx-x', g).click(); };
 const field = (n, label, type = 'text', extra = '') => `<label class="fm-f"><span>${label}</span><input type="${type}" name="${n}" ${extra}></label>`;
 const ALLOC = ['USD 5,000', 'USD 10,000', 'USD 25,000', 'USD 50,000', 'USD 100,000', 'More than USD 100,000'];
-const DATAROOM = [['Company', 'Business plan · Investor deck · FAQ'], ['Financials', 'Financial model · FY2025 audited accounts · 2026 management accounts'], ['Pipeline', 'Signed mandates'], ['Legal &amp; regulatory', 'Group structure · Regulatory documents · Licence status'], ['Corporate', 'Cap table · Disclosures']];
+const DATAROOM = [['Company', 'business plan, investor deck, FAQ'], ['Financials', 'financial model, FY2025 audited accounts, 2026 management accounts'], ['Pipeline', 'signed mandates'], ['Legal &amp; regulatory', 'group structure, regulatory documents, licence status'], ['Corporate', 'cap table, disclosures']];
 const FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 /* PLACEHOLDER: legal to supply the final NDA wording; the scroll-to-sign behaviour works with any length. */
 const NDA_TEXT = `<p class="fm-draft">Draft placeholder. Final NDA wording to be supplied by TheBlock. legal.</p>
@@ -1324,7 +1324,7 @@ function check(form) {
 
 function forms() {
   sheet('request', 'Request a referral code', `
-    <div class="fm-top"><span>INVESTOR PASS</span><span>REFERRAL CODE</span></div>
+    <div class="fm-top"><span>INVESTOR PASS</span><span>EARLY ACCESS</span></div>
     <form class="fm-form" novalidate>
       <div class="fm-pre"><h3>Request a referral code.</h3><p class="sub">Tell us a little about yourself and the team will be in touch.</p></div>
       <div class="fm-grid">
@@ -1347,7 +1347,7 @@ function forms() {
   });
 
   sheet('nda', 'Data room NDA', `
-    <div class="fm-top"><span>DATA ROOM · NDA</span><span>CONFIDENTIAL</span></div>
+    <div class="fm-top"><span>DATA ROOM · NDA</span></div>
     <form class="fm-form" novalidate>
       <div class="fm-pre"><h3>Confidentiality agreement.</h3><p class="sub">Before you access the data room, please read and accept our non-disclosure agreement.</p></div>
       <div class="fm-nda" tabindex="0" role="document" aria-label="Non-disclosure agreement" data-native-scroll>${NDA_TEXT}</div>
