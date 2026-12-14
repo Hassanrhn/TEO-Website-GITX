@@ -312,3 +312,8 @@
   .tr-tiles .tile:hover p{color:rgba(20,20,20,.72)}
   .tr-tiles .tile:hover .tr-ic{background:rgba(255,255,255,.92)}
 }
+
+/* phones: the card rail scrolls sideways, which clips anything outside its box; give the card shadows room below */
+@media (max-width:809.98px){
+  .jr-cards{padding-top:8px;padding-bottom:64px;margin-top:-8px;margin-bottom:-52px}
+}

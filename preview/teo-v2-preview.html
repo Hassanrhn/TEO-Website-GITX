@@ -532,6 +532,17 @@ html.loading .hero *{animation-play-state:paused!important}
   .pn-cta{padding:0 16px;font-size:13px}
 }
 
+/* phones: the hero is tall enough for the full copy, and the jet sits below the buttons instead of behind the paragraph */
+@media (max-width:809.98px){
+  .hero-sky{height:max(100svh,820px);min-height:0}
+  .hs-jet{top:calc(100% - 210px)}
+  .hs-glow{top:calc(100% - 210px + 43vw)}
+  .hs-copy{gap:14px}
+  .hs-copy .lab{letter-spacing:.12em;font-size:10px}
+  .hs-copy h1{font-size:clamp(46px,13.5vw,60px)}
+  .hs-copy p{font-size:16px}
+}
+
 /* V2 · four scrolls — no pinning; motion on enter, auto-advance, hand-offs between screens */
 .or{color:var(--orange)}
 .sky .or,.sky-grad .or{color:var(--orange-600)}
