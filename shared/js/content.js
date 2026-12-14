@@ -3,7 +3,7 @@
 /* Valuation board: two stops, static (no countdown). */
 export const ROWS = [
   { when: 'NOW', f: 'FIN', stage: "Founder's Investment Network", access: 'By invitation', val: 'USD 49m pre-money', st: 'BOARDING', cls: 'or live' },
-  { when: 'Q2 27', f: 'TEO', stage: 'Tokenised Equity Offering', access: 'Open offering', val: 'USD 125m target', st: 'SCHEDULED', cls: 'sch' }
+  { when: 'Q2 27', f: 'TEO', stage: 'Tokenised Equity Offering', access: 'Open offering', val: 'USD 125m min', st: 'SCHEDULED', cls: 'sch' }
 ];
 
 export function buildBoard(board, rows = ROWS) {
